@@ -1,0 +1,41 @@
+<?php
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\ContactController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'landing');
+Route::view('/tentang', 'tentang')->name('tentang');
+Route::view('/layanan', 'layanan')->name('layanan');
+Route::view('/layanan/hemodialisa', 'layanan-hemodialisa')->name('layanan.hemodialisa');
+Route::view('/layanan/mcu', 'layanan-mcu')->name('layanan.mcu');
+Route::view('/layanan/laboratorium', 'layanan-laboratorium')->name('layanan.laboratorium');
+Route::view('/layanan/vaksinasi', 'layanan-vaksinasi')->name('layanan.vaksinasi');
+Route::view('/layanan/farmasi', 'layanan-farmasi')->name('layanan.farmasi');
+Route::view('/layanan/konsultasi', 'layanan-konsultasi')->name('layanan.konsultasi');
+Route::view('/layanan/radiologi', 'layanan-radiologi')->name('layanan.radiologi');
+Route::view('/layanan/elektromedis', 'layanan-elektromedis')->name('layanan.elektromedis');
+Route::view('/layanan/homecare', 'layanan-homecare')->name('layanan.homecare');
+Route::view('/layanan/corporate', 'layanan-corporate')->name('layanan.corporate');
+Route::view('/artikel', 'artikel')->name('artikel');
+Route::get('/artikel/{slug}', function (string $slug) {
+    return view('artikel-detail', ['slug' => $slug]);
+})->name('artikel.detail');
+Route::view('/dokter', 'dokter')->name('dokter');
+Route::get('/dokter/{slug}', function (string $slug) {
+    return view('dokter-detail', ['slug' => $slug]);
+})->name('dokter.detail');
+Route::get('/hubungi-kami', [ContactController::class, 'index'])->name('hubungi');
+Route::post('/hubungi-kami', [ContactController::class, 'store'])->name('hubungi.store');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login.submit');
+    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/pesan', [DashboardController::class, 'messages'])->name('messages');
+    });
+});

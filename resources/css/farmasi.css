@@ -1,0 +1,882 @@
+/* ============================================================
+   DETAIL LAYANAN — FARMASI — kanvas 1920 x 5292
+   ============================================================ */
+body.fm-body {
+    background: #f6f6f6;
+    color: #353535;
+    overflow-x: hidden;
+}
+
+.fmpage {
+    position: relative;
+    width: 1920px;
+    height: 5292px;
+    margin: 0 auto;
+    background: #f6f6f6;
+    color: #353535;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow: clip;
+}
+
+.fmpage .g {
+    color: #0b6b38;
+}
+
+.fm-label {
+    position: absolute;
+    font-size: 11.5px;
+    line-height: 12px;
+    font-weight: 500;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    color: #b3b3b3;
+    white-space: nowrap;
+}
+
+.fm-heading {
+    position: absolute;
+    font-size: 44px;
+    line-height: 53px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    color: #353535;
+    white-space: nowrap;
+}
+
+.fm-desc {
+    position: absolute;
+    font-size: 16px;
+    line-height: 29px;
+    font-weight: 400;
+    color: #444444;
+    white-space: nowrap;
+}
+
+/* ============ HERO ============ */
+.fm-hero {
+    position: absolute;
+    left: 16px;
+    top: 140px;
+    width: 1888px;
+    height: 912px;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #1d4d6b;
+    z-index: 1;
+}
+
+.fm-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 50%;
+    transform: scale(1.03);
+    animation: hm-hero-zoom 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes hm-hero-zoom {
+    to { transform: scale(1); }
+}
+
+.fm-hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.34) 100%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 42%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.fm-hero-title {
+    position: absolute;
+    left: 61px;
+    bottom: 74px;
+    z-index: 3;
+    font-size: 151px;
+    line-height: 1.0;
+    font-weight: 300;
+    letter-spacing: -0.075em;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #ffffff 36%, rgba(255, 255, 255, 0.6) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 18px rgba(0, 0, 0, 0.22));
+}
+
+/* ============ SOLUSI KESEHATAN & AKORDEON ============ */
+.fm-s1-label {
+    left: 710px;
+    top: 1171px;
+}
+
+.fm-s1-title {
+    left: 710px;
+    top: 1212px;
+}
+
+.fm-s1-desc {
+    left: 710px;
+    top: 1325px;
+}
+
+.fm-xray {
+    position: absolute;
+    left: 332px;
+    top: 1445px;
+    width: 323px;
+    height: 375px;
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #dfe3e6;
+}
+
+.fm-xray img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.fm-xray:hover img {
+    transform: scale(1.04);
+}
+
+@keyframes fm-acc-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.fm-acc {
+    position: absolute;
+    left: 710px;
+    top: 1445px;
+    width: 880px;
+}
+
+.fm-acc-item {
+    position: relative;
+}
+
+/* Garis pemisah: pendek saat tertutup, penuh saat terbuka */
+.fm-acc-item::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 0;
+    width: 190px;
+    height: 1px;
+    background: #cfcfcf;
+    opacity: 1;
+    transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
+        left 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.25s ease;
+}
+
+.fm-acc-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #cfcfcf;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.fm-acc-item.is-open::before {
+    left: 0;
+    width: 100%;
+}
+
+.fm-acc-item.is-open::after {
+    opacity: 1;
+}
+
+.fm-acc-item.is-open + .fm-acc-item::before {
+    opacity: 0;
+}
+
+.fm-acc-head {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 125px;
+    padding: 0;
+    text-align: left;
+    background: none;
+    cursor: pointer;
+}
+
+.fm-acc-no {
+    flex: none;
+    width: 208px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 400;
+    color: #353535;
+}
+
+.fm-acc-title {
+    flex: 1;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: #2b2b2b;
+    transition: color 0.25s ease;
+}
+
+.fm-acc-head:hover .fm-acc-title {
+    color: #0b6b38;
+}
+
+.fm-acc-chev {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: #353535;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* State terbuka */
+.fm-acc-item.is-open .fm-acc-head {
+    min-height: 0;
+    align-items: flex-start;
+    padding-top: 68px;
+}
+
+.fm-acc-item.is-open .fm-acc-no {
+    line-height: 34px;
+}
+
+.fm-acc-item.is-open .fm-acc-chev {
+    margin-top: 7px;
+    transform: rotate(180deg);
+}
+
+.fm-acc-body {
+    display: grid;
+    grid-template-columns: 208px 1fr;
+    padding: 42px 0 12px;
+    animation: fm-acc-in 0.35s ease both;
+}
+
+.fm-acc-body[hidden] {
+    display: none;
+}
+
+.fm-acc-body::before {
+    content: "Lorem ipsum\A Lorem ipsum\A Lorem ipsum\A Lorem ipsum";
+    white-space: pre-line;
+    font-size: 16px;
+    line-height: 34px;
+    font-weight: 400;
+    color: #c9c9c9;
+}
+
+.fm-acc-body p {
+    max-width: 545px;
+    padding-right: 24px;
+    font-size: 16px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #444444;
+}
+
+.fm-acc-head:focus-visible,
+.fm-faq-q:focus-visible {
+    outline: 2px solid #0b6b38;
+    outline-offset: 6px;
+    border-radius: 8px;
+}
+
+/* ============ FASILITAS / BENTO ============ */
+.fm-exp-label {
+    left: 332px;
+    top: 2124px;
+}
+
+.fm-exp-title {
+    left: 332px;
+    top: 2164px;
+}
+
+.fm-bento {
+    position: absolute;
+    left: 0;
+    top: 1940px;
+    width: 1920px;
+    height: 620px;
+}
+
+.fm-tile {
+    position: absolute;
+    margin: 0;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.fm-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.fm-tile:hover img {
+    transform: scale(1.05);
+}
+
+.fm-tile-a { left: 756px; top: 0; width: 269px; height: 356px; }
+.fm-tile-b { left: 1038px; top: 0; width: 269px; height: 245px; background: #dae9e1; color: #1f2a24; }
+.fm-tile-c { left: 1319px; top: 0; width: 269px; height: 617px; }
+.fm-tile-d { left: 756px; top: 372px; width: 269px; height: 245px; background: #edd9d9; color: #2a1f1f; }
+.fm-tile-e { left: 1038px; top: 261px; width: 269px; height: 356px; }
+
+.fm-tile h3 {
+    position: absolute;
+    left: 24px;
+    top: 22px;
+    font-size: 22px;
+    line-height: 27px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+}
+
+.fm-tile p {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 20px;
+    font-size: 12.5px;
+    line-height: 17px;
+    font-weight: 400;
+    color: #3e4741;
+}
+
+.fm-tile-d p {
+    color: #4a3a3a;
+}
+
+/* ============ TENAGA PROFESIONAL (4 kartu dokter) ============ */
+.fm-doc-label {
+    left: 332px;
+    top: 2677px;
+}
+
+.fm-doc-title {
+    left: 332px;
+    top: 2717px;
+}
+
+.fm-doc-desc {
+    right: 332px;
+    top: 2812px;
+    text-align: right;
+}
+
+.fm-docs {
+    position: absolute;
+    left: 332px;
+    top: 2997px;
+    width: 1256px;
+    height: 350px;
+}
+
+.fm-dcard {
+    position: absolute;
+    top: 0;
+    display: block;
+    width: 302px;
+    height: 350px;
+    color: #0b6b38;
+}
+
+.fm-dcard:nth-child(1) { left: 0; }
+.fm-dcard:nth-child(2) { left: 318px; }
+.fm-dcard:nth-child(3) { left: 636px; }
+.fm-dcard:nth-child(4) { left: 954px; }
+
+.fm-dcard-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 140px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(254, 254, 254, 0) 0%, rgba(254, 254, 254, 0.94) 46%, #fefefe 78%);
+    transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.4s ease;
+}
+
+.fm-dcard-photo {
+    position: absolute;
+    left: 50%;
+    bottom: 65px;
+    transform: translateX(-50%);
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 230px;
+    z-index: 2;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.5) 86%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.5) 86%, transparent 98%);
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.fm-dcard-body {
+    position: absolute;
+    left: 24px;
+    right: 84px;
+    bottom: 26px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+.fm-dcard-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 22px;
+    line-height: 27px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: #0b6b38;
+    white-space: nowrap;
+}
+
+.fm-dcard-name small {
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+    color: #0b6b38;
+}
+
+.fm-dcard-spec {
+    margin-top: 4px;
+    font-size: 11.5px;
+    line-height: 15px;
+    font-weight: 400;
+    color: #6f6f6f;
+    white-space: nowrap;
+}
+
+.fm-dcard-btn {
+    position: absolute;
+    right: 24px;
+    bottom: 62px;
+    z-index: 3;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #0b6b38;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.fm-dcard-btn svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.fm-dcard:hover .fm-dcard-fade {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 42px rgba(11, 107, 56, 0.14);
+}
+
+.fm-dcard:hover .fm-dcard-photo {
+    transform: translateX(-50%) translateY(-8px) scale(1.02);
+}
+
+.fm-dcard:hover .fm-dcard-btn {
+    background: #095a2f;
+    box-shadow: 0 10px 20px rgba(11, 107, 56, 0.3);
+}
+
+.fm-dcard:hover .fm-dcard-btn svg {
+    transform: translate(2px, -2px);
+}
+
+.fm-dcard:focus-visible {
+    outline: 3px solid #0b6b38;
+    outline-offset: 4px;
+    border-radius: 24px;
+}
+
+/* ============ FAQ (accordion, 3 item bergaris) ============ */
+.fm-faq-label {
+    left: 332px;
+    top: 3467px;
+}
+
+.fm-faq-title {
+    left: 332px;
+    top: 3508px;
+}
+
+.fm-faq-list {
+    position: absolute;
+    left: 819px;
+    top: 3470px;
+    width: 769px;
+}
+
+.fm-faq-item {
+    border-bottom: 1px solid #dcdcdc;
+    padding: 15px 0 34px;
+}
+
+.fm-faq-item:first-child {
+    padding-top: 0;
+}
+
+.fm-faq-q {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    background: none;
+    cursor: pointer;
+}
+
+.fm-faq-no {
+    flex: none;
+    width: 60px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #b3b3b3;
+    transition: color 0.25s ease;
+}
+
+.fm-faq-txt {
+    flex: 1;
+    font-size: 27px;
+    line-height: 33px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    color: #a9a9a9;
+    white-space: normal;
+    max-width: 680px;
+    transition: color 0.25s ease;
+}
+
+.fm-faq-q:hover .fm-faq-txt {
+    color: #6f6f6f;
+}
+
+.fm-faq-item.is-open {
+    padding-left: 51px;
+}
+
+.fm-faq-item.is-open .fm-faq-txt {
+    color: #1f1f1f;
+}
+
+.fm-faq-item.is-open .fm-faq-no {
+    color: #6f6f6f;
+}
+
+.fm-faq-a {
+    margin: 14px 0 0 60px;
+    max-width: 560px;
+}
+
+.fm-faq-a[hidden] {
+    display: none;
+}
+
+.fm-faq-a p {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 400;
+    color: #8f8f8f;
+}
+
+/* ============ CTA BANNER (varian Farmasi) ============ */
+.fm-cta {
+    position: absolute;
+    left: 120px;
+    top: 3843px;
+    width: 1680px;
+    height: 712px;
+    border-radius: 32px;
+    overflow: hidden;
+    z-index: 3;
+}
+
+.fm-cta > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fm-cta-btn {
+    position: absolute;
+    left: 735px;
+    top: 570px;
+    width: 210px;
+    height: 72px;
+    border-radius: 36px;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.fm-cta-btn:hover {
+    background: rgba(11, 107, 56, 0.1);
+    transform: scale(1.03);
+}
+
+.fm-cta-btn:focus-visible {
+    outline: 3px solid #0b6b38;
+    outline-offset: 3px;
+}
+
+/* ============ FOOTER (sama dengan halaman Tentang / Layanan / Hubungi Kami) ============ */
+.t-footer {
+    position: absolute;
+    left: 0;
+    top: 4628px;
+    width: 1920px;
+    height: 664px;
+    z-index: 3;
+}
+
+.t-fdiv {
+    position: absolute;
+    top: 46.5px;
+    width: 186.67px;
+    height: 2px;
+    background: #cfcfcf;
+    display: block;
+}
+
+.t-fdiv-1 { left: 617.33px; }
+.t-fdiv-2 { left: 852px; }
+.t-fdiv-3 { left: 1349.33px; }
+
+.t-flogo {
+    position: absolute;
+    left: 117.33px;
+    top: 51px;
+    width: 273.33px;
+    height: 40px;
+}
+
+.t-flogo img {
+    width: 100%;
+    height: 100%;
+}
+
+.t-f-about {
+    position: absolute;
+    left: 120px;
+    top: 95px;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #555555;
+    white-space: nowrap;
+}
+
+.t-f-row {
+    position: absolute;
+    left: 120px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #333333;
+}
+
+.t-f-row svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+}
+
+.t-f-row a:hover {
+    color: #0b6b38;
+}
+
+.t-f-email { top: 165px; }
+.t-f-phone1 { top: 203px; }
+.t-f-phone2 { top: 226px; }
+
+.t-socials {
+    position: absolute;
+    left: 120px;
+    top: 265px;
+    display: flex;
+    gap: 6.5px;
+}
+
+.t-socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid #333333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333333;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.t-socials a:hover {
+    background: #0b6b38;
+    border-color: #0b6b38;
+    color: #ffffff;
+    transform: translateY(-3px);
+}
+
+.t-socials svg {
+    width: 16px;
+    height: 16px;
+}
+
+.t-f-list {
+    position: absolute;
+    left: 617.33px;
+    top: 67px;
+    font-size: 12px;
+    line-height: 22px;
+    color: #4a4a4a;
+}
+
+.t-f-list a {
+    transition: color 0.2s ease;
+}
+
+.t-f-list a:hover {
+    color: #0b6b38;
+}
+
+.t-ftitle {
+    position: absolute;
+    top: 70px;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.t-fcol3-title { left: 852px; }
+.t-fcol4-title { left: 1349.33px; }
+
+.t-faddr {
+    position: absolute;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #333333;
+    white-space: nowrap;
+}
+
+.t-faddr-3a { left: 852px; top: 98.5px; }
+.t-faddr-3b { left: 852px; top: 141.7px; }
+.t-faddr-4a { left: 1349.33px; top: 98.5px; }
+.t-faddr-4b { left: 1349.33px; top: 141.7px; }
+
+.t-fmap {
+    position: absolute;
+    top: 207px;
+    width: 288px;
+    height: 185px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e9eef0;
+}
+
+.t-fmap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.t-fmap:hover img {
+    transform: scale(1.06);
+}
+
+.t-fmap-1 { left: 852px; }
+.t-fmap-2 { left: 1350px; }
+
+.t-wordmark {
+    position: absolute;
+    left: 0;
+    top: 429px;
+    width: 1920px;
+    text-align: center;
+    font-size: 214px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 22px;
+    text-indent: 22px;
+    background: linear-gradient(180deg, rgba(246, 246, 246, 0) 0%, #4f4f4f 15%, #757575 42%, #b0b0b0 68%, rgba(246, 246, 246, 0) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.t-copyright {
+    position: absolute;
+    left: 0;
+    top: 626px;
+    width: 1920px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #333333;
+}
+
+/* ============ REVEAL SAAT SCROLL (aktif hanya bila JS jalan) ============ */
+.js .fmpage [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+}
+
+.js .fmpage [data-reveal].is-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.85s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.85s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+    .js .fmpage [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .fm-hero-img {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .fmpage *,
+    .fmpage *::before,
+    .fmpage *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

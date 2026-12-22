@@ -1,0 +1,882 @@
+/* ============================================================
+   DETAIL LAYANAN — VAKSINASI — kanvas 1920 x 5542
+   ============================================================ */
+body.vk-body {
+    background: #f6f6f6;
+    color: #353535;
+    overflow-x: hidden;
+}
+
+.vkpage {
+    position: relative;
+    width: 1920px;
+    height: 5542px;
+    margin: 0 auto;
+    background: #f6f6f6;
+    color: #353535;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow: clip;
+}
+
+.vkpage .g {
+    color: #0b6b38;
+}
+
+.vk-label {
+    position: absolute;
+    font-size: 11.5px;
+    line-height: 12px;
+    font-weight: 500;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    color: #b3b3b3;
+    white-space: nowrap;
+}
+
+.vk-heading {
+    position: absolute;
+    font-size: 44px;
+    line-height: 53px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    color: #353535;
+    white-space: nowrap;
+}
+
+.vk-desc {
+    position: absolute;
+    font-size: 16px;
+    line-height: 29px;
+    font-weight: 400;
+    color: #444444;
+    white-space: nowrap;
+}
+
+/* ============ HERO ============ */
+.vk-hero {
+    position: absolute;
+    left: 16px;
+    top: 140px;
+    width: 1888px;
+    height: 912px;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #1d4d6b;
+    z-index: 1;
+}
+
+.vk-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    transform: scale(1.03);
+    animation: hm-hero-zoom 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes hm-hero-zoom {
+    to { transform: scale(1); }
+}
+
+.vk-hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.34) 100%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 42%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.vk-hero-title {
+    position: absolute;
+    left: 62px;
+    bottom: 72px;
+    z-index: 3;
+    font-size: 153px;
+    line-height: 1.0;
+    font-weight: 300;
+    letter-spacing: -0.075em;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #ffffff 36%, rgba(255, 255, 255, 0.6) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 18px rgba(0, 0, 0, 0.22));
+}
+
+/* ============ SOLUSI KESEHATAN & AKORDEON ============ */
+.vk-s1-label {
+    left: 710px;
+    top: 1171px;
+}
+
+.vk-s1-title {
+    left: 710px;
+    top: 1212px;
+}
+
+.vk-s1-desc {
+    left: 710px;
+    top: 1325px;
+}
+
+.vk-xray {
+    position: absolute;
+    left: 332px;
+    top: 1445px;
+    width: 323px;
+    height: 625px;
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #dfe3e6;
+}
+
+.vk-xray img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.vk-xray:hover img {
+    transform: scale(1.04);
+}
+
+@keyframes vk-acc-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.vk-acc {
+    position: absolute;
+    left: 710px;
+    top: 1445px;
+    width: 880px;
+}
+
+.vk-acc-item {
+    position: relative;
+}
+
+/* Garis pemisah: pendek saat tertutup, penuh saat terbuka */
+.vk-acc-item::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 0;
+    width: 190px;
+    height: 1px;
+    background: #cfcfcf;
+    opacity: 1;
+    transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
+        left 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.25s ease;
+}
+
+.vk-acc-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #cfcfcf;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.vk-acc-item.is-open::before {
+    left: 0;
+    width: 100%;
+}
+
+.vk-acc-item.is-open::after {
+    opacity: 1;
+}
+
+.vk-acc-item.is-open + .vk-acc-item::before {
+    opacity: 0;
+}
+
+.vk-acc-head {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 125px;
+    padding: 0;
+    text-align: left;
+    background: none;
+    cursor: pointer;
+}
+
+.vk-acc-no {
+    flex: none;
+    width: 208px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 400;
+    color: #353535;
+}
+
+.vk-acc-title {
+    flex: 1;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: #2b2b2b;
+    transition: color 0.25s ease;
+}
+
+.vk-acc-head:hover .vk-acc-title {
+    color: #0b6b38;
+}
+
+.vk-acc-chev {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: #353535;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* State terbuka */
+.vk-acc-item.is-open .vk-acc-head {
+    min-height: 0;
+    align-items: flex-start;
+    padding-top: 68px;
+}
+
+.vk-acc-item.is-open .vk-acc-no {
+    line-height: 34px;
+}
+
+.vk-acc-item.is-open .vk-acc-chev {
+    margin-top: 7px;
+    transform: rotate(180deg);
+}
+
+.vk-acc-body {
+    display: grid;
+    grid-template-columns: 208px 1fr;
+    padding: 42px 0 12px;
+    animation: vk-acc-in 0.35s ease both;
+}
+
+.vk-acc-body[hidden] {
+    display: none;
+}
+
+.vk-acc-body::before {
+    content: "Lorem ipsum\A Lorem ipsum\A Lorem ipsum\A Lorem ipsum";
+    white-space: pre-line;
+    font-size: 16px;
+    line-height: 34px;
+    font-weight: 400;
+    color: #c9c9c9;
+}
+
+.vk-acc-body p {
+    max-width: 545px;
+    padding-right: 24px;
+    font-size: 16px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #444444;
+}
+
+.vk-acc-head:focus-visible,
+.vk-faq-q:focus-visible {
+    outline: 2px solid #0b6b38;
+    outline-offset: 6px;
+    border-radius: 8px;
+}
+
+/* ============ FASILITAS / BENTO ============ */
+.vk-exp-label {
+    left: 332px;
+    top: 2374px;
+}
+
+.vk-exp-title {
+    left: 332px;
+    top: 2414px;
+}
+
+.vk-bento {
+    position: absolute;
+    left: 0;
+    top: 2190px;
+    width: 1920px;
+    height: 620px;
+}
+
+.vk-tile {
+    position: absolute;
+    margin: 0;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.vk-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.vk-tile:hover img {
+    transform: scale(1.05);
+}
+
+.vk-tile-a { left: 756px; top: 0; width: 269px; height: 356px; }
+.vk-tile-b { left: 1038px; top: 0; width: 269px; height: 245px; background: #dae9e1; color: #1f2a24; }
+.vk-tile-c { left: 1319px; top: 0; width: 269px; height: 617px; }
+.vk-tile-d { left: 756px; top: 372px; width: 269px; height: 245px; background: #edd9d9; color: #2a1f1f; }
+.vk-tile-e { left: 1038px; top: 261px; width: 269px; height: 356px; }
+
+.vk-tile h3 {
+    position: absolute;
+    left: 24px;
+    top: 22px;
+    font-size: 22px;
+    line-height: 27px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+}
+
+.vk-tile p {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 20px;
+    font-size: 12.5px;
+    line-height: 17px;
+    font-weight: 400;
+    color: #3e4741;
+}
+
+.vk-tile-d p {
+    color: #4a3a3a;
+}
+
+/* ============ TENAGA PROFESIONAL (4 kartu dokter) ============ */
+.vk-doc-label {
+    left: 332px;
+    top: 2927px;
+}
+
+.vk-doc-title {
+    left: 332px;
+    top: 2967px;
+}
+
+.vk-doc-desc {
+    right: 332px;
+    top: 3062px;
+    text-align: right;
+}
+
+.vk-docs {
+    position: absolute;
+    left: 332px;
+    top: 3247px;
+    width: 1256px;
+    height: 350px;
+}
+
+.vk-dcard {
+    position: absolute;
+    top: 0;
+    display: block;
+    width: 302px;
+    height: 350px;
+    color: #0b6b38;
+}
+
+.vk-dcard:nth-child(1) { left: 0; }
+.vk-dcard:nth-child(2) { left: 318px; }
+.vk-dcard:nth-child(3) { left: 636px; }
+.vk-dcard:nth-child(4) { left: 954px; }
+
+.vk-dcard-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 140px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(254, 254, 254, 0) 0%, rgba(254, 254, 254, 0.94) 46%, #fefefe 78%);
+    transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.4s ease;
+}
+
+.vk-dcard-photo {
+    position: absolute;
+    left: 50%;
+    bottom: 65px;
+    transform: translateX(-50%);
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 230px;
+    z-index: 2;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.5) 86%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.5) 86%, transparent 98%);
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.vk-dcard-body {
+    position: absolute;
+    left: 24px;
+    right: 84px;
+    bottom: 26px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+.vk-dcard-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 22px;
+    line-height: 27px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: #0b6b38;
+    white-space: nowrap;
+}
+
+.vk-dcard-name small {
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+    color: #0b6b38;
+}
+
+.vk-dcard-spec {
+    margin-top: 4px;
+    font-size: 11.5px;
+    line-height: 15px;
+    font-weight: 400;
+    color: #6f6f6f;
+    white-space: nowrap;
+}
+
+.vk-dcard-btn {
+    position: absolute;
+    right: 24px;
+    bottom: 62px;
+    z-index: 3;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #0b6b38;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.vk-dcard-btn svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.vk-dcard:hover .vk-dcard-fade {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 42px rgba(11, 107, 56, 0.14);
+}
+
+.vk-dcard:hover .vk-dcard-photo {
+    transform: translateX(-50%) translateY(-8px) scale(1.02);
+}
+
+.vk-dcard:hover .vk-dcard-btn {
+    background: #095a2f;
+    box-shadow: 0 10px 20px rgba(11, 107, 56, 0.3);
+}
+
+.vk-dcard:hover .vk-dcard-btn svg {
+    transform: translate(2px, -2px);
+}
+
+.vk-dcard:focus-visible {
+    outline: 3px solid #0b6b38;
+    outline-offset: 4px;
+    border-radius: 24px;
+}
+
+/* ============ FAQ (accordion, 3 item bergaris) ============ */
+.vk-faq-label {
+    left: 332px;
+    top: 3717px;
+}
+
+.vk-faq-title {
+    left: 332px;
+    top: 3758px;
+}
+
+.vk-faq-list {
+    position: absolute;
+    left: 819px;
+    top: 3720px;
+    width: 769px;
+}
+
+.vk-faq-item {
+    border-bottom: 1px solid #dcdcdc;
+    padding: 15px 0 34px;
+}
+
+.vk-faq-item:first-child {
+    padding-top: 0;
+}
+
+.vk-faq-q {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    background: none;
+    cursor: pointer;
+}
+
+.vk-faq-no {
+    flex: none;
+    width: 60px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #b3b3b3;
+    transition: color 0.25s ease;
+}
+
+.vk-faq-txt {
+    flex: 1;
+    font-size: 27px;
+    line-height: 33px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    color: #a9a9a9;
+    white-space: normal;
+    max-width: 680px;
+    transition: color 0.25s ease;
+}
+
+.vk-faq-q:hover .vk-faq-txt {
+    color: #6f6f6f;
+}
+
+.vk-faq-item.is-open {
+    padding-left: 51px;
+}
+
+.vk-faq-item.is-open .vk-faq-txt {
+    color: #1f1f1f;
+}
+
+.vk-faq-item.is-open .vk-faq-no {
+    color: #6f6f6f;
+}
+
+.vk-faq-a {
+    margin: 14px 0 0 60px;
+    max-width: 560px;
+}
+
+.vk-faq-a[hidden] {
+    display: none;
+}
+
+.vk-faq-a p {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 400;
+    color: #8f8f8f;
+}
+
+/* ============ CTA BANNER (varian Vaksinasi) ============ */
+.vk-cta {
+    position: absolute;
+    left: 120px;
+    top: 4093px;
+    width: 1680px;
+    height: 712px;
+    border-radius: 32px;
+    overflow: hidden;
+    z-index: 3;
+}
+
+.vk-cta > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vk-cta-btn {
+    position: absolute;
+    left: 730px;
+    top: 570px;
+    width: 220px;
+    height: 72px;
+    border-radius: 36px;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.vk-cta-btn:hover {
+    background: rgba(11, 107, 56, 0.1);
+    transform: scale(1.03);
+}
+
+.vk-cta-btn:focus-visible {
+    outline: 3px solid #0b6b38;
+    outline-offset: 3px;
+}
+
+/* ============ FOOTER (sama dengan halaman Tentang / Layanan / Hubungi Kami) ============ */
+.t-footer {
+    position: absolute;
+    left: 0;
+    top: 4878px;
+    width: 1920px;
+    height: 664px;
+    z-index: 3;
+}
+
+.t-fdiv {
+    position: absolute;
+    top: 46.5px;
+    width: 186.67px;
+    height: 2px;
+    background: #cfcfcf;
+    display: block;
+}
+
+.t-fdiv-1 { left: 617.33px; }
+.t-fdiv-2 { left: 852px; }
+.t-fdiv-3 { left: 1349.33px; }
+
+.t-flogo {
+    position: absolute;
+    left: 117.33px;
+    top: 51px;
+    width: 273.33px;
+    height: 40px;
+}
+
+.t-flogo img {
+    width: 100%;
+    height: 100%;
+}
+
+.t-f-about {
+    position: absolute;
+    left: 120px;
+    top: 95px;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #555555;
+    white-space: nowrap;
+}
+
+.t-f-row {
+    position: absolute;
+    left: 120px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #333333;
+}
+
+.t-f-row svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+}
+
+.t-f-row a:hover {
+    color: #0b6b38;
+}
+
+.t-f-email { top: 165px; }
+.t-f-phone1 { top: 203px; }
+.t-f-phone2 { top: 226px; }
+
+.t-socials {
+    position: absolute;
+    left: 120px;
+    top: 265px;
+    display: flex;
+    gap: 6.5px;
+}
+
+.t-socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid #333333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333333;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.t-socials a:hover {
+    background: #0b6b38;
+    border-color: #0b6b38;
+    color: #ffffff;
+    transform: translateY(-3px);
+}
+
+.t-socials svg {
+    width: 16px;
+    height: 16px;
+}
+
+.t-f-list {
+    position: absolute;
+    left: 617.33px;
+    top: 67px;
+    font-size: 12px;
+    line-height: 22px;
+    color: #4a4a4a;
+}
+
+.t-f-list a {
+    transition: color 0.2s ease;
+}
+
+.t-f-list a:hover {
+    color: #0b6b38;
+}
+
+.t-ftitle {
+    position: absolute;
+    top: 70px;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.t-fcol3-title { left: 852px; }
+.t-fcol4-title { left: 1349.33px; }
+
+.t-faddr {
+    position: absolute;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #333333;
+    white-space: nowrap;
+}
+
+.t-faddr-3a { left: 852px; top: 98.5px; }
+.t-faddr-3b { left: 852px; top: 141.7px; }
+.t-faddr-4a { left: 1349.33px; top: 98.5px; }
+.t-faddr-4b { left: 1349.33px; top: 141.7px; }
+
+.t-fmap {
+    position: absolute;
+    top: 207px;
+    width: 288px;
+    height: 185px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e9eef0;
+}
+
+.t-fmap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.t-fmap:hover img {
+    transform: scale(1.06);
+}
+
+.t-fmap-1 { left: 852px; }
+.t-fmap-2 { left: 1350px; }
+
+.t-wordmark {
+    position: absolute;
+    left: 0;
+    top: 429px;
+    width: 1920px;
+    text-align: center;
+    font-size: 214px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 22px;
+    text-indent: 22px;
+    background: linear-gradient(180deg, rgba(246, 246, 246, 0) 0%, #4f4f4f 15%, #757575 42%, #b0b0b0 68%, rgba(246, 246, 246, 0) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.t-copyright {
+    position: absolute;
+    left: 0;
+    top: 626px;
+    width: 1920px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #333333;
+}
+
+/* ============ REVEAL SAAT SCROLL (aktif hanya bila JS jalan) ============ */
+.js .vkpage [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+}
+
+.js .vkpage [data-reveal].is-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.85s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.85s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+    .js .vkpage [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .vk-hero-img {
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .vkpage *,
+    .vkpage *::before,
+    .vkpage *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,39 @@
+# Dependencies
+/node_modules
+/vendor
+
+# Build & runtime
+/public/build
+/public/hot
+/public/storage
+/bootstrap/ssr
+/storage/*.key
+/storage/pail
+
+# Environment & secrets
+.env
+.env.backup
+.env.production
+/auth.json
+
+# Logs, cache & database lokal
+*.log
+/database/*.sqlite*
+/.phpunit.cache
+/.phpunit.result.cache
+/.phpactor.json
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+/.fleet
+/.nova
+/.zed
+Homestead.json
+Homestead.yaml
+
+# Artefak pengujian lokal
+/.playwright-cli
+/tentang-shot

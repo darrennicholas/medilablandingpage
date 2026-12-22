@@ -1,0 +1,728 @@
+/* ============================================================
+   HALAMAN DOKTER — kanvas 1920 (mengikuti desain Figma)
+   State "Semua": 6 dokter (4 + 2), kanvas 1920 x 3230
+   ============================================================ */
+body.dokter-body {
+    background: #f6f6f6;
+    color: #353535;
+    overflow-x: hidden;
+}
+
+.dpage {
+    position: relative;
+    width: 1920px;
+    height: var(--page-h, 3230px);
+    margin: 0 auto;
+    background: #f6f6f6;
+    color: #353535;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow: clip; /* clip agar header sticky global (.thdr) tetap bekerja */
+    transition: height 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ============ HERO (sama dengan halaman Layanan) ============ */
+.d-hero {
+    position: absolute;
+    left: 16px;
+    top: 133px;
+    width: 1888px;
+    height: 490px;
+    border-radius: 30px;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.d-hero > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    opacity: 1;
+    transform: none;
+    animation: d-hero-zoom 1.8s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+@keyframes d-hero-zoom {
+    0% { opacity: 0; transform: scale(1.08); }
+    30% { opacity: 1; }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.d-hero::before {
+    content: '';
+    position: absolute;
+    top: -25%;
+    bottom: -25%;
+    left: 0;
+    width: 30%;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0));
+    transform: translateX(-170%) skewX(-14deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.js .d-hero::before {
+    animation: hero-sheen 1.45s cubic-bezier(0.3, 0.1, 0.3, 1) 0.6s both;
+}
+
+.d-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.26) 100%);
+    pointer-events: none;
+}
+
+.d-hero-title {
+    position: absolute;
+    left: 0;
+    top: 153px;
+    width: 100%;
+    text-align: center;
+    font-size: 64px;
+    line-height: 80px;
+    font-weight: 500;
+    letter-spacing: -0.6px;
+    color: #ffffff;
+    text-shadow: 0 2px 26px rgba(0, 0, 0, 0.28);
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.d-hero-line {
+    display: block;
+}
+
+.js .d-hero-line {
+    animation: hero-text-in 1s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.js .d-hero-line:nth-child(1) { animation-delay: 0.26s; }
+.js .d-hero-line:nth-child(2) { animation-delay: 0.38s; }
+
+.d-hero-sub {
+    position: absolute;
+    left: 0;
+    top: 343px;
+    width: 100%;
+    text-align: center;
+    font-size: 19px;
+    line-height: 24px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.js .d-hero-sub {
+    animation: hero-fade-up 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.54s backwards;
+}
+
+/* ============ PANEL KONTEN (rounded-top menimpa bawah hero) ============ */
+.d-sheet {
+    position: absolute;
+    left: 0;
+    top: 600px;
+    width: 1920px;
+    height: 1966px;
+    background: #f6f6f6;
+    border-radius: 60px 60px 0 0;
+    z-index: 2;
+}
+
+.js .d-sheet {
+    animation: hero-panel-in 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) 0.42s backwards;
+}
+
+/* --- filter lokasi --- */
+.d-filters {
+    position: absolute;
+    left: 113px;
+    top: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.d-filter {
+    height: 47px;
+    padding: 0 17px;
+    border-radius: 24px;
+    border: 1px solid #e3e3e3;
+    background: transparent;
+    color: #555555;
+    font-size: 12.5px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.d-filter:hover {
+    border-color: #0b6b38;
+    color: #0b6b38;
+}
+
+.d-filter.is-active {
+    background: #0b6b38;
+    border-color: #0b6b38;
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(11, 107, 56, 0.26);
+}
+
+.d-filter:active {
+    transform: scale(0.97);
+}
+
+.d-filter:focus-visible {
+    outline: 2px solid #0b6b38;
+    outline-offset: 3px;
+}
+
+/* --- pencarian --- */
+.d-search {
+    position: absolute;
+    left: 1363px;
+    top: 46px;
+    width: 459px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 0 18px;
+    border-radius: 30px;
+    background: #fbfbfb;
+    border: 1px solid #e4e4e4;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.03);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.d-search:focus-within {
+    border-color: #0b6b38;
+    box-shadow: 0 8px 22px rgba(11, 107, 56, 0.12);
+}
+
+.d-search-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: #9d9d9d;
+}
+
+.d-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #353535;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.d-search input::placeholder {
+    color: #b3b3b3;
+    opacity: 1;
+}
+
+.d-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.d-search-btn {
+    flex: none;
+    width: 78px;
+    height: 46px;
+    border-radius: 23px;
+    background: #0b6b38;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.d-search-btn:hover {
+    background: #095a2f;
+}
+
+.d-search-btn:active {
+    transform: scale(0.96);
+}
+
+.d-search-btn:focus-visible {
+    outline: 2px solid #0b6b38;
+    outline-offset: 3px;
+}
+
+/* --- grid kartu dokter: 4 kolom x 302 px, gap 16 px, tinggi slot 428 px --- */
+.d-grid {
+    position: absolute;
+    left: 332px;
+    top: 202px;
+    width: 1256px;
+    display: grid;
+    grid-template-columns: repeat(4, 302px);
+    column-gap: 16px;
+    row-gap: 0;
+}
+
+.d-card {
+    position: relative;
+    display: block;
+    width: 302px;
+    height: 428px;
+    color: #0b6b38;
+}
+
+.d-card.is-hidden {
+    display: none;
+}
+
+/* panel putih rounded di bagian bawah kartu */
+.d-card-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 105px;
+    border-radius: 24px;
+    background: #fefefe;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.035);
+    transition: box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* foto cutout dokter berdiri di atas panel, bawahnya memudar ke panel */
+.d-card-photo {
+    position: absolute;
+    left: 50%;
+    bottom: 60px;
+    transform: translateX(-50%);
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 230px;
+    z-index: 2;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, rgba(0, 0, 0, 0.55) 86%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 68%, rgba(0, 0, 0, 0.55) 86%, transparent 98%);
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.d-card-body {
+    position: absolute;
+    left: 24px;
+    right: 84px;
+    bottom: 20px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    pointer-events: none;
+}
+
+.d-card-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: #0b6b38;
+    white-space: nowrap;
+}
+
+.d-card-name small {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+    color: #0b6b38;
+    margin-top: 2px;
+}
+
+.d-card-spec {
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    color: #6f6f6f;
+    white-space: nowrap;
+}
+
+/* tombol bulat hijau panah ↗ */
+.d-card-btn {
+    position: absolute;
+    right: 24px;
+    bottom: 27px;
+    z-index: 3;
+    width: 47px;
+    height: 47px;
+    border-radius: 50%;
+    background: #0b6b38;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.d-card-btn svg {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.d-card:hover .d-card-panel {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 42px rgba(11, 107, 56, 0.14);
+}
+
+.d-card:hover .d-card-photo {
+    transform: translateX(-50%) translateY(-10px) scale(1.025);
+}
+
+.d-card:hover .d-card-btn {
+    background: #095a2f;
+    box-shadow: 0 10px 20px rgba(11, 107, 56, 0.3);
+}
+
+.d-card:hover .d-card-btn svg {
+    transform: translate(2px, -2px);
+}
+
+.d-card:focus-visible {
+    outline: 3px solid #0b6b38;
+    outline-offset: 4px;
+    border-radius: 24px;
+}
+
+/* pesan bila tidak ada dokter (toggle Lampung / pencarian kosong) */
+.d-empty {
+    position: absolute;
+    left: 0;
+    top: 219px;
+    width: 1920px;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #353535;
+    letter-spacing: -0.1px;
+}
+
+.d-empty[hidden] {
+    display: none;
+}
+
+/* ============ CTA BANNER ============ */
+.d-cta {
+    position: absolute;
+    left: 120px;
+    top: var(--cta-top, 1781px);
+    width: 1680px;
+    height: 712px;
+    border-radius: 32px;
+    overflow: hidden;
+    z-index: 3;
+    transition: top 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.d-cta > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.d-cta:hover > img {
+    transform: scale(1.025);
+}
+
+.d-cta-btn {
+    position: absolute;
+    left: 714px;
+    top: 577px;
+    width: 227px;
+    height: 46px;
+    border-radius: 23px;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.d-cta-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: scale(1.03);
+}
+
+.d-cta-btn:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* ============ FOOTER (sama dengan halaman Tentang / Layanan / Hubungi Kami) ============ */
+.t-footer {
+    position: absolute;
+    left: 0;
+    top: var(--footer-top, 2566px);
+    width: 1920px;
+    height: 664px;
+    z-index: 3;
+    transition: top 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.t-fdiv {
+    position: absolute;
+    top: 46.5px;
+    width: 186.67px;
+    height: 2px;
+    background: #cfcfcf;
+    display: block;
+}
+
+.t-fdiv-1 { left: 617.33px; }
+.t-fdiv-2 { left: 852px; }
+.t-fdiv-3 { left: 1349.33px; }
+
+.t-flogo {
+    position: absolute;
+    left: 117.33px;
+    top: 51px;
+    width: 273.33px;
+    height: 40px;
+}
+
+.t-flogo img {
+    width: 100%;
+    height: 100%;
+}
+
+.t-f-about {
+    position: absolute;
+    left: 120px;
+    top: 95px;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #555555;
+    white-space: nowrap;
+}
+
+.t-f-row {
+    position: absolute;
+    left: 120px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #333333;
+}
+
+.t-f-row svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+}
+
+.t-f-row a:hover {
+    color: #0b6b38;
+}
+
+.t-f-email { top: 165px; }
+.t-f-phone1 { top: 203px; }
+.t-f-phone2 { top: 226px; }
+
+.t-socials {
+    position: absolute;
+    left: 120px;
+    top: 265px;
+    display: flex;
+    gap: 6.5px;
+}
+
+.t-socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid #333333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333333;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.t-socials a:hover {
+    background: #0b6b38;
+    border-color: #0b6b38;
+    color: #ffffff;
+    transform: translateY(-3px);
+}
+
+.t-socials svg {
+    width: 16px;
+    height: 16px;
+}
+
+.t-f-list {
+    position: absolute;
+    left: 617.33px;
+    top: 67px;
+    font-size: 12px;
+    line-height: 22px;
+    color: #4a4a4a;
+}
+
+.t-f-list a {
+    transition: color 0.2s ease;
+}
+
+.t-f-list a:hover {
+    color: #0b6b38;
+}
+
+.t-ftitle {
+    position: absolute;
+    top: 70px;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.t-fcol3-title { left: 852px; }
+.t-fcol4-title { left: 1349.33px; }
+
+.t-faddr {
+    position: absolute;
+    font-size: 12px;
+    line-height: 14.67px;
+    color: #333333;
+    white-space: nowrap;
+}
+
+.t-faddr-3a { left: 852px; top: 98.5px; }
+.t-faddr-3b { left: 852px; top: 141.7px; }
+.t-faddr-4a { left: 1349.33px; top: 98.5px; }
+.t-faddr-4b { left: 1349.33px; top: 141.7px; }
+
+.t-fmap {
+    position: absolute;
+    top: 207px;
+    width: 288px;
+    height: 185px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e9eef0;
+}
+
+.t-fmap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.t-fmap:hover img {
+    transform: scale(1.06);
+}
+
+.t-fmap-1 { left: 852px; }
+.t-fmap-2 { left: 1350px; }
+
+.t-wordmark {
+    position: absolute;
+    left: 0;
+    top: 429px;
+    width: 1920px;
+    text-align: center;
+    font-size: 214px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 22px;
+    text-indent: 22px;
+    background: linear-gradient(180deg, rgba(246, 246, 246, 0) 0%, #4f4f4f 15%, #757575 42%, #b0b0b0 68%, rgba(246, 246, 246, 0) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.t-copyright {
+    position: absolute;
+    left: 0;
+    top: 626px;
+    width: 1920px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #333333;
+}
+
+/* ============ REVEAL SAAT SCROLL (aktif hanya bila JS jalan) ============ */
+.js .dpage [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+}
+
+.js .dpage [data-reveal].is-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.85s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.85s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+    .js .dpage [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .d-hero > img {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .js .d-hero::before,
+    .js .d-hero-line,
+    .js .d-hero-sub,
+    .js .d-sheet {
+        animation: none !important;
+    }
+
+    .dpage *,
+    .dpage *::before,
+    .dpage *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

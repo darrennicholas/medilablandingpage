@@ -1,0 +1,533 @@
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+.lm-body {
+    min-height: 100vh;
+    background:
+        radial-gradient(900px 600px at 8% 12%, rgba(134, 239, 172, 0.24), transparent 60%),
+        radial-gradient(820px 560px at 94% 90%, rgba(74, 222, 128, 0.15), transparent 62%),
+        #f1f7f3;
+    color: #143b2b;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.lm-shell {
+    position: relative;
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+    padding: 0;
+}
+
+.lm-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1392px;
+    min-height: 752px;
+    display: grid;
+    grid-template-columns: 626px minmax(0, 1fr);
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    transform: translate(-50%, -50%) scale(var(--lm-scale, 1));
+    transform-origin: center center;
+    box-shadow:
+        0 34px 84px rgba(11, 74, 45, 0.11),
+        0 4px 16px rgba(11, 74, 45, 0.05),
+        0 0 0 1px rgba(11, 74, 45, 0.04);
+}
+
+/* ============ PANEL KIRI (BRAND) ============ */
+.lm-brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 60px 56px;
+    color: #ffffff;
+    background:
+        radial-gradient(520px 420px at 15% 8%, rgba(134, 239, 172, 0.24), transparent 62%),
+        linear-gradient(158deg, #18543a 0%, #0e3d2a 44%, #092a1d 100%);
+}
+
+.lm-blob {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.lm-blob-1 {
+    width: 520px;
+    height: 520px;
+    right: -240px;
+    bottom: -210px;
+    background: radial-gradient(circle, rgba(134, 239, 172, 0.2), transparent 65%);
+}
+
+.lm-blob-2 {
+    width: 300px;
+    height: 300px;
+    left: -150px;
+    bottom: 40px;
+    border: 1px solid rgba(190, 242, 203, 0.16);
+}
+
+.lm-brand-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.lm-tile {
+    flex: none;
+    width: 82px;
+    height: 82px;
+    border-radius: 20px;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+}
+
+.lm-tile img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+}
+
+.lm-brand-name {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: #ffffff;
+}
+
+.lm-brand-sub {
+    margin: 5px 0 0;
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: rgba(220, 252, 231, 0.76);
+}
+
+.lm-statement {
+    position: relative;
+    z-index: 1;
+    margin: auto 0;
+    padding-bottom: 6px;
+    font-size: 46px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.9px;
+    color: #ffffff;
+}
+
+.lm-line {
+    display: block;
+    white-space: nowrap;
+}
+
+.lm-hl {
+    color: #86efac;
+}
+
+/* ============ PANEL KANAN (FORM) ============ */
+.lm-panel {
+    display: flex;
+    min-width: 0;
+    background: #ffffff;
+}
+
+.lm-form-wrap {
+    width: 100%;
+    max-width: 615px;
+    margin: 0 auto;
+    padding: 126px 0 60px;
+}
+
+.lm-title {
+    margin: 0;
+    font-size: 44px;
+    line-height: 54px;
+    font-weight: 800;
+    letter-spacing: -1.4px;
+    color: #0f3023;
+}
+
+.lm-sub {
+    margin: 14px 0 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #7c8f86;
+}
+
+.lm-status {
+    margin-top: 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #ecfdf3;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.lm-status svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.lm-form {
+    margin-top: 38px;
+}
+
+.lm-field + .lm-field {
+    margin-top: 32px;
+}
+
+.lm-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 700;
+    color: #143b2b;
+}
+
+.lm-req {
+    color: #ef4444;
+    font-weight: 700;
+}
+
+.lm-control {
+    position: relative;
+}
+
+.lm-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translateY(-50%);
+    color: #8ea39a;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.lm-control input {
+    display: block;
+    width: 100%;
+    height: 62px;
+    padding: 0 22px 0 56px;
+    border: 2px solid #d6e3db;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #123326;
+    font: inherit;
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 500;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(10, 60, 38, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.lm-control input::placeholder {
+    color: #98aaa1;
+    font-weight: 400;
+    opacity: 1;
+}
+
+.lm-control input:hover {
+    border-color: #b9d3c3;
+}
+
+.lm-control input:focus {
+    border-color: #22c55e;
+    background: #fcfffd;
+    box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.42);
+}
+
+.lm-control:focus-within .lm-icon {
+    color: #16a34a;
+}
+
+.lm-control input:-webkit-autofill {
+    -webkit-text-fill-color: #123326;
+    transition: background-color 9999s ease-out;
+}
+
+.lm-field-pass input {
+    padding-right: 62px;
+}
+
+.lm-eye {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #8ea39a;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.lm-eye svg {
+    width: 21px;
+    height: 21px;
+}
+
+.lm-eye:hover {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.lm-eye:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
+}
+
+.lm-eye .lm-eye-off { display: none; }
+
+.lm-field-pass.is-visible .lm-eye .lm-eye-open { display: none; }
+.lm-field-pass.is-visible .lm-eye .lm-eye-off { display: block; }
+
+.lm-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 9px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: #dc2626;
+}
+
+.lm-error svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+}
+
+.lm-field.has-error .lm-control input {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.16);
+}
+
+.lm-field.has-error .lm-icon {
+    color: #ef4444;
+}
+
+.lm-submit {
+    margin-top: 60px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 62px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #86efac 0%, #4ade80 55%, #22c55e 100%);
+    color: #06351f;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.1px;
+    cursor: pointer;
+    box-shadow: 0 14px 26px rgba(34, 197, 94, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.lm-submit svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.lm-submit:hover {
+    filter: brightness(1.02);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 30px rgba(34, 197, 94, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.lm-submit:hover svg {
+    transform: translateX(4px);
+}
+
+.lm-submit:active {
+    transform: translateY(0);
+    box-shadow: 0 8px 16px rgba(34, 197, 94, 0.3);
+}
+
+.lm-submit:focus-visible {
+    outline: 3px solid #16a34a;
+    outline-offset: 3px;
+}
+
+/* ============ ANIMASI MASUK ============ */
+.js .lm-card {
+    animation: lm-rise 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.js .lm-line {
+    animation: lm-text-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.js .lm-line:nth-child(1) { animation-delay: 0.14s; }
+.js .lm-line:nth-child(2) { animation-delay: 0.24s; }
+.js .lm-line:nth-child(3) { animation-delay: 0.34s; }
+
+.js .lm-title {
+    animation: lm-fade-up 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.1s backwards;
+}
+
+.js .lm-sub {
+    animation: lm-fade-up 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.18s backwards;
+}
+
+.js .lm-form {
+    animation: lm-fade-up 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) 0.26s backwards;
+}
+
+.lm-body { overflow-x: hidden; }
+
+@keyframes lm-rise {
+    from { opacity: 0; filter: blur(4px); }
+    to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes lm-text-in {
+    from { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes lm-fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ============ RESPONSIVE (MOBILE / TABLET KECIL) ============ */
+@media (max-width: 860px) {
+    .lm-body { overflow-y: auto; }
+
+    .lm-shell {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+        padding: 16px;
+    }
+
+    .lm-card {
+        position: relative;
+        left: auto;
+        top: auto;
+        flex: none;
+        width: 100%;
+        max-width: 520px;
+        min-height: 0;
+        margin: 0 auto;
+        grid-template-columns: 1fr;
+        border-radius: 20px;
+        transform: none !important;
+    }
+
+    .lm-brand {
+        padding: 24px 26px 22px;
+    }
+
+    .lm-tile {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+    }
+
+    .lm-tile img {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+    }
+
+    .lm-brand-name { font-size: 18px; }
+    .lm-brand-sub { font-size: 12px; }
+    .lm-statement { display: none; }
+
+    .lm-panel { display: block; }
+
+    .lm-form-wrap {
+        max-width: none;
+        padding: 34px 26px 40px;
+    }
+
+    .lm-title {
+        font-size: 32px;
+        line-height: 40px;
+        letter-spacing: -1px;
+    }
+
+    .lm-sub {
+        margin-top: 10px;
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    .lm-form { margin-top: 28px; }
+    .lm-field + .lm-field { margin-top: 24px; }
+    .lm-label { font-size: 15px; }
+    .lm-control input { height: 56px; font-size: 16px; }
+    .lm-submit { margin-top: 36px; height: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .lm-card,
+    .js .lm-line,
+    .js .lm-title,
+    .js .lm-sub,
+    .js .lm-form {
+        animation: none !important;
+    }
+
+    .lm-submit,
+    .lm-submit svg,
+    .lm-eye {
+        transition: none !important;
+    }
+}
