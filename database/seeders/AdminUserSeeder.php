@@ -13,7 +13,7 @@ class AdminUserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'dev@developer.com'],
             [
-                'name' => 'Developer Medilab',
+                'name' => 'Admin',
                 'password' => Hash::make('developer'),
                 'email_verified_at' => now(),
             ],

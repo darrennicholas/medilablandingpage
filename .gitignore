@@ -11,6 +11,7 @@
 /storage/pail
 
 # Environment & secrets
+/public/uploads
 .env
 .env.backup
 .env.production

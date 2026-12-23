@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HeroBannerController;
 use App\Http\Controllers\ContactController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,5 +39,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/pesan', [DashboardController::class, 'messages'])->name('messages');
+        Route::get('/beranda/hero-banner', [HeroBannerController::class, 'edit'])->name('hero-banner');
+        Route::post('/beranda/hero-banner', [HeroBannerController::class, 'save'])->name('hero-banner.save');
+
+        Route::get('/beranda/{page}', [CmsPageController::class, 'beranda'])
+            ->whereIn('page', array_keys(CmsPageController::BERANDA_PAGES))
+            ->name('beranda.page');
+
+        Route::get('/{module}', [CmsPageController::class, 'module'])
+            ->whereIn('module', array_keys(CmsPageController::MODULES))
+            ->name('module');
     });
 });

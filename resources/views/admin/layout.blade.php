@@ -1,95 +1,185 @@
-@php($inboxCount = \App\Models\ContactMessage::count())
+@php
+    $adminUser = auth()->user();
+    $adminName = $adminUser->name ?? 'Admin';
+    $adminEmail = $adminUser->email ?? 'admin@medilab.com';
+    $adminInitial = mb_strtoupper(mb_substr($adminName, 0, 1));
+    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.beranda.*', 'admin.module');
+    $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.beranda.*');
+    $activeBerandaSub = request()->routeIs('admin.beranda.page') ? request()->route('page') : null;
+    $activeModule = request()->routeIs('admin.module') ? request()->route('module') : null;
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Admin Panel') — CMS Landing Medilab</title>
+    <title>@yield('title', 'Dashboard') — CMS Landing Medilab</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
-    @vite(['resources/css/admin.css'])
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var fit = function () {
+                var w = root.clientWidth;
+                if (w <= 1080) {
+                    root.style.setProperty('--adm-scale', '1');
+                    root.style.setProperty('--adm-vh', '100vh');
+                    return;
+                }
+                var scale = Math.min(1, w / 2000);
+                root.style.setProperty('--adm-scale', String(scale));
+                root.style.setProperty('--adm-vh', (window.innerHeight / scale) + 'px');
+            };
+            fit();
+            window.addEventListener('resize', fit);
+        })();
+    </script>
+    @vite(['resources/css/admin.css', 'resources/js/admin.js'])
+    @stack('styles')
 </head>
 <body class="adm-body">
 <div class="adm-shell">
     <aside class="adm-side">
-        <a class="adm-brand" href="{{ route('admin.dashboard') }}">
-            <span class="adm-tile"><img src="{{ asset('images/admin/medilab-mark.png') }}" alt="Logo Medilab" width="40" height="40"></span>
-            <span class="adm-brand-text"><strong>CMS Landing</strong><small>PT Prima Indo Medilab</small></span>
+        <a class="side-brand" href="{{ route('admin.dashboard') }}" aria-label="CMS Medilab — Dashboard">
+            <img src="{{ asset('images/admin/logo-medilab.png') }}" alt="Medilab — Laboratorium Klinik &amp; Medialys" width="232" height="36">
         </a>
 
-        <nav class="adm-nav" aria-label="Navigasi admin panel">
-            <p class="adm-nav-label">Panel</p>
-            <a class="adm-link{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
-                <span>Dashboard</span>
-            </a>
-            <a class="adm-link{{ request()->routeIs('admin.messages') ? ' is-active' : '' }}" href="{{ route('admin.messages') }}" @if(request()->routeIs('admin.messages')) aria-current="page" @endif>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.8 8.8 0 0 1-3.4-.7L3.5 21l1.7-5A8 8 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5Z"/><path d="M8.5 10.7h7M8.5 14h4.5"/></svg>
-                <span>Pesan Masuk</span>
-                <span class="adm-count">{{ $inboxCount }}</span>
-            </a>
+        <label class="side-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <input type="search" id="sideMenuSearch" placeholder="Cari menu" aria-label="Cari menu" autocomplete="off">
+        </label>
 
-            <p class="adm-nav-label">Halaman Publik</p>
-            <a class="adm-link" href="{{ url('/') }}" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
-                <span>Beranda</span>
-            </a>
-            <a class="adm-link" href="{{ url('/tentang') }}" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v5.4M12 7.6v.2"/></svg>
-                <span>Tentang</span>
-            </a>
-            <a class="adm-link" href="{{ url('/layanan') }}" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="9"/></svg>
-                <span>Layanan</span>
-            </a>
-            <a class="adm-link" href="{{ url('/dokter') }}" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
-                <span>Dokter</span>
-            </a>
-            <a class="adm-link" href="{{ url('/artikel') }}" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 11.5h6M9 15h6M9 18.2h4"/></svg>
-                <span>Artikel</span>
-            </a>
-            <a class="adm-link" href="{{ url('/hubungi-kami') }}" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.9v2.8a1.9 1.9 0 0 1-2.1 1.9 18.8 18.8 0 0 1-8.2-2.9 18.5 18.5 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2.1 4.8 1.9 1.9 0 0 1 4 2.7h2.8a1.9 1.9 0 0 1 1.9 1.6c.12.9.34 1.8.66 2.66a1.9 1.9 0 0 1-.43 2l-1.2 1.2a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.43c.86.32 1.76.54 2.66.66A1.9 1.9 0 0 1 21 16.9Z"/></svg>
-                <span>Hubungi Kami</span>
-            </a>
+        <div class="side-sep" aria-hidden="true"></div>
+
+        <nav class="side-nav" aria-label="Navigasi admin panel">
+            <div class="side-group" data-side-group>
+                <p class="side-label">DASHBOARD</p>
+                <a class="side-link{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}" href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+
+            <div class="side-group" data-side-group>
+                <p class="side-label">HALAMAN</p>
+                <button class="side-link side-link-parent{{ $isBerandaPage ? ' is-active' : '' }}" type="button" id="sideBerandaToggle" aria-expanded="{{ $isBerandaPage ? 'true' : 'false' }}" aria-controls="sideBerandaMenu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5V20"/><path d="M2.5 20h19M16 9h2.2A2.3 2.3 0 0 1 20.5 11.3V20"/><path d="M8 7h4M8 11h4M8 15h4"/></svg>
+                    <span>Beranda</span>
+                    <svg class="side-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="side-sub" id="sideBerandaMenu" aria-label="Submenu Beranda" @if (! $isBerandaPage) hidden @endif>
+                    <a class="side-sub-link{{ request()->routeIs('admin.hero-banner') ? ' is-active' : '' }}" href="{{ route('admin.hero-banner') }}" @if (request()->routeIs('admin.hero-banner')) aria-current="page" @endif>Hero Banner</a>
+                    @foreach (\App\Http\Controllers\Admin\CmsPageController::BERANDA_PAGES as $slug => $meta)
+                        <a class="side-sub-link{{ $activeBerandaSub === $slug ? ' is-active' : '' }}" href="{{ route('admin.beranda.page', ['page' => $slug]) }}" @if ($activeBerandaSub === $slug) aria-current="page" @endif>{{ $meta['title'] }}</a>
+                    @endforeach
+                </div>
+
+                <a class="side-link{{ $activeModule === 'tentang' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'tentang']) }}" @if ($activeModule === 'tentang') aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16.2a3.4 3.4 0 0 1 6 0M14.5 10h4M14.5 14h3"/></svg>
+                    <span>Tentang</span>
+                </a>
+                <a class="side-link{{ $activeModule === 'layanan' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'layanan']) }}" @if ($activeModule === 'layanan') aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v4.8a4.2 4.2 0 0 0 8.4 0V3"/><path d="M9.2 12v1.6a5 5 0 0 0 10 0v-1.2"/><circle cx="19.2" cy="10.4" r="2"/></svg>
+                    <span>Layanan</span>
+                </a>
+                <a class="side-link{{ $activeModule === 'dokter' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'dokter']) }}" @if ($activeModule === 'dokter') aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17.5 13.5a5.3 5.3 0 0 1 3.7 5"/></svg>
+                    <span>Dokter</span>
+                </a>
+                <a class="side-link{{ $activeModule === 'artikel' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'artikel']) }}" @if ($activeModule === 'artikel') aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11h6M9 14.5h6M9 18h4"/></svg>
+                    <span>Artikel &amp; Berita</span>
+                </a>
+                <a class="side-link{{ request()->routeIs('admin.messages') ? ' is-active' : '' }}" href="{{ route('admin.messages') }}" @if (request()->routeIs('admin.messages')) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h12a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11Zm2.1.3 6.4 4.9 6.4-4.9H5.6Z"/></svg>
+                    <span>Hubungi Kami</span>
+                </a>
+            </div>
+
+            <div class="side-group" data-side-group>
+                <p class="side-label">SEO</p>
+                <button class="side-link side-link-btn" type="button" data-soon="SEO">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M16.8 4.6v2.2M15.7 5.7h2.2"/></svg>
+                    <span>SEO</span>
+                </button>
+            </div>
+
+            <div class="side-group" data-side-group>
+                <p class="side-label">PENGATURAN SISTEM</p>
+                <button class="side-link side-link-btn" type="button" data-soon="Manajemen User">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17.5 13.5a5.3 5.3 0 0 1 3.7 5"/></svg>
+                    <span>Manajemen User</span>
+                </button>
+                <button class="side-link side-link-btn" type="button" data-soon="Hak Akses">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M5.7 5.7c2.1 1.8 3.4 3.9 3.4 6.3s-1.3 4.5-3.4 6.3M18.3 5.7c-2.1 1.8-3.4 3.9-3.4 6.3s1.3 4.5 3.4 6.3"/></svg>
+                    <span>Hak Akses</span>
+                </button>
+                <button class="side-link side-link-btn" type="button" data-soon="Log Aktivitas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6L3.5 8.2"/><path d="M3.5 4.2v4h4"/><path d="M12 7.6V12l2.8 1.8"/></svg>
+                    <span>Log Aktivitas</span>
+                </button>
+            </div>
+
+            <p class="side-empty" id="sideMenuEmpty" hidden>Menu tidak ditemukan.</p>
         </nav>
 
-        <div class="adm-side-foot">
-            <div class="adm-user">
-                <span class="adm-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
-                <span class="adm-user-text"><strong>{{ auth()->user()->name ?? 'Admin' }}</strong><small>{{ auth()->user()->email ?? '' }}</small></span>
-            </div>
-            <form method="POST" action="{{ route('admin.logout') }}">
-                @csrf
-                <button class="adm-logout" type="submit">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>
-                    <span>Keluar</span>
-                </button>
-            </form>
-        </div>
+        <form class="side-foot" method="POST" action="{{ route('admin.logout') }}">
+            @csrf
+            <button class="side-user" type="submit" title="Klik untuk keluar dari admin panel" aria-label="Keluar dari admin panel">
+                <span class="side-avatar">{{ $adminInitial }}</span>
+                <span class="side-user-text">
+                    <strong>{{ $adminName }}</strong>
+                    <small>{{ $adminEmail }}</small>
+                </span>
+                <svg class="side-user-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>
+            </button>
+        </form>
     </aside>
 
     <div class="adm-main">
+        @if ($isCmsPage)
+            <header class="adm-top adm-top-crumb">
+                <nav class="hb-crumb" aria-label="Breadcrumb">
+                    @yield('breadcrumb')
+                </nav>
+                <div class="top-admin">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16.2a3.4 3.4 0 0 1 6 0M14.5 10h4M14.5 14h3"/></svg>
+                    <span>{{ $adminName }} Medialys</span>
+                </div>
+            </header>
+        @else
         <header class="adm-top">
-            <div class="adm-top-title">
-                <p class="adm-crumb">Admin Panel <span>/</span> @yield('crumb', 'Dashboard')</p>
-                <h1>@yield('heading', 'Dashboard')</h1>
-            </div>
-            <a class="adm-ghost" href="{{ url('/') }}" target="_blank" rel="noopener">
-                <span>Lihat Website</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-            </a>
-        </header>
+            <label class="top-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                <input type="search" id="topSearch" placeholder="Cari konten, modul, aset..." aria-label="Cari konten, modul, aset" autocomplete="off">
+            </label>
 
-        <main class="adm-content">
+            <a class="btn-site" href="{{ url('/') }}" target="_blank" rel="noopener" aria-label="Lihat Website">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 5H19v5.5"/><path d="M19 5 10.5 13.5"/><path d="M11 6.5H6.5A2.5 2.5 0 0 0 4 9v8.5A2.5 2.5 0 0 0 6.5 20H15a2.5 2.5 0 0 0 2.5-2.5V13"/></svg>
+                <span>Lihat Website</span>
+            </a>
+
+            <div class="top-user" title="{{ $adminName }} — {{ $adminEmail }}">
+                <span class="top-avatar">{{ $adminInitial }}</span>
+                <span class="top-user-text">
+                    <strong>{{ $adminName }}</strong>
+                    <small>{{ $adminEmail }}</small>
+                </span>
+            </div>
+        </header>
+        @endif
+
+        <main class="dash-main{{ $isCmsPage ? ' hb-main' : '' }}">
             @yield('content')
         </main>
     </div>
 </div>
+
+<div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
+<span id="admFlash" data-flash="{{ session('success') }}" hidden></span>
+@stack('scripts')
 </body>
 </html>

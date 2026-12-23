@@ -1,122 +1,130 @@
 @extends('admin.layout')
 
 @section('title', 'Dashboard')
-@section('crumb', 'Dashboard')
-@section('heading', 'Dashboard')
 
 @section('content')
     @php
+        $gridIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>';
+        $arrowIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>';
         $cards = [
-            ['label' => 'Artikel', 'value' => $stats['articles'], 'note' => 'konten terpublikasi', 'href' => url('/artikel'), 'icon' => 'article', 'external' => true],
-            ['label' => 'Layanan', 'value' => $stats['services'], 'note' => 'layanan kesehatan aktif', 'href' => url('/layanan'), 'icon' => 'service', 'external' => true],
-            ['label' => 'Dokter', 'value' => $stats['doctors'], 'note' => 'dokter terdaftar', 'href' => url('/dokter'), 'icon' => 'doctor', 'external' => true],
-            ['label' => 'Pesan Masuk', 'value' => $stats['messages'], 'note' => $stats['today'] . ' pesan hari ini', 'href' => route('admin.messages'), 'icon' => 'message', 'external' => false],
-        ];
-        $pages = [
-            ['name' => 'Beranda', 'desc' => 'Hero, layanan, dokter, promo & artikel', 'href' => url('/')],
-            ['name' => 'Tentang Kami', 'desc' => 'Profil, visi & misi, fasilitas, cabang', 'href' => url('/tentang')],
-            ['name' => 'Layanan', 'desc' => '10 layanan & 10 halaman detail', 'href' => url('/layanan')],
-            ['name' => 'Dokter', 'desc' => 'Daftar dokter & jadwal praktik', 'href' => url('/dokter')],
-            ['name' => 'Artikel & Berita', 'desc' => 'Artikel sorotan, grid, detail artikel', 'href' => url('/artikel')],
-            ['name' => 'Hubungi Kami', 'desc' => 'Form kontak & informasi klinik', 'href' => url('/hubungi-kami')],
+            ['title' => 'TOTAL LAYANAN', 'value' => $stats['services'], 'publish' => $stats['services_publish'], 'draft' => $stats['services_draft'], 'search' => 'total layanan services'],
+            ['title' => 'TOTAL DOKTER', 'value' => $stats['doctors'], 'publish' => $stats['doctors_publish'], 'draft' => $stats['doctors_draft'], 'search' => 'total dokter doctors'],
+            ['title' => 'TOTAL CABANG KLINIK', 'value' => $stats['branches'], 'publish' => $stats['branches_publish'], 'draft' => $stats['branches_draft'], 'search' => 'total cabang klinik branches'],
+            ['title' => 'TOTAL ARTIKEL DAN BERITA', 'value' => $stats['articles'], 'publish' => $stats['articles_publish'], 'draft' => $stats['articles_draft'], 'search' => 'total artikel dan berita articles'],
         ];
     @endphp
 
-    <section class="adm-hero">
-        <div class="adm-hero-copy">
-            <p class="adm-eyebrow">CMS Landing Page</p>
-            <h2>Selamat datang, {{ auth()->user()->name ?? 'Admin' }}.</h2>
-            <p>Pantau konten landing page dan pesan masuk dari pengunjung PT Prima Indo Medilab dalam satu tempat.</p>
+    <section class="dash-welcome">
+        <div class="dash-greeting">
+            <p class="dash-hello">Selamat datang,</p>
+            <h1 class="dash-title">{{ auth()->user()->name ?? 'Admin' }}!</h1>
+            <p class="dash-sub">Kelola konten dan pantau aktivitas website Medilab melalui dashboard ini.</p>
         </div>
-        <a class="adm-hero-btn" href="{{ url('/') }}" target="_blank" rel="noopener">
-            <span>Buka Landing Page</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </a>
+
+        <form class="dash-period" method="GET" action="{{ route('admin.dashboard') }}" aria-label="Filter periode">
+            <label class="date-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                <input type="text" name="start" value="{{ $periodStart }}" placeholder="DD/MM/YY" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Tanggal mulai periode">
+            </label>
+            <span class="period-dash" aria-hidden="true">—</span>
+            <label class="date-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                <input type="text" name="end" value="{{ $periodEnd }}" placeholder="DD/MM/YY" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Tanggal akhir periode">
+            </label>
+            <button class="btn-period" type="submit">Terapkan Periode</button>
+        </form>
     </section>
 
-    <section class="adm-stats" aria-label="Ringkasan konten">
-        @foreach ($cards as $card)
-            <a class="adm-stat" href="{{ $card['href'] }}" @if ($card['external']) target="_blank" rel="noopener" @endif>
-                <span class="adm-stat-icon" aria-hidden="true">
-                    @if ($card['icon'] === 'article')
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 11.5h6M9 15h6M9 18.2h4"/></svg>
-                    @elseif ($card['icon'] === 'service')
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="9"/></svg>
-                    @elseif ($card['icon'] === 'doctor')
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
-                    @else
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.8 8.8 0 0 1-3.4-.7L3.5 21l1.7-5A8 8 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5Z"/><path d="M8.5 10.7h7M8.5 14h4.5"/></svg>
-                    @endif
-                </span>
-                <span class="adm-stat-body">
-                    <span class="adm-stat-label">{{ $card['label'] }}</span>
-                    <strong class="adm-stat-value">{{ $card['value'] }}</strong>
-                    <span class="adm-stat-note">{{ $card['note'] }}</span>
-                </span>
-                <svg class="adm-stat-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    <div class="dash-layout">
+        <div class="dash-stats">
+            @foreach ($cards as $card)
+                <article class="stat-card dash-searchable" data-search="{{ $card['search'] }}">
+                    <div class="card-head">
+                        <h2 class="stat-title">{{ $card['title'] }}</h2>
+                        <span class="card-badge">{!! $gridIcon !!}</span>
+                    </div>
+                    <p class="stat-value">{{ $card['value'] }}</p>
+                    <p class="stat-meta">
+                        <span>{{ $card['publish'] }} Publish</span>
+                        <i aria-hidden="true">|</i>
+                        <span>{{ $card['draft'] }} Draft</span>
+                    </p>
+                </article>
+            @endforeach
+
+            <a class="stat-card stat-span is-plain stat-link dash-searchable" href="{{ route('admin.messages') }}" data-search="pesan masuk messages inbox" title="Lihat pesan masuk">
+                <div class="card-head">
+                    <h2 class="stat-title">Pesan Masuk</h2>
+                    <span class="card-badge">{!! $gridIcon !!}</span>
+                </div>
+                <p class="stat-value">{{ $stats['messages'] }}</p>
+                <p class="stat-meta">
+                    <span>{{ $stats['messages'] }} Masuk</span>
+                    <i aria-hidden="true">|</i>
+                    <span>{{ $stats['messages_today'] }} Hari Ini</span>
+                </p>
             </a>
-        @endforeach
-    </section>
+        </div>
 
-    <div class="adm-grid">
-        <section class="adm-panel">
-            <div class="adm-panel-head">
-                <div>
-                    <h2>Pesan Masuk Terbaru</h2>
-                    <p>Pertanyaan dan permintaan dari form Hubungi Kami.</p>
+        <div class="dash-side">
+            <section class="card shortcut-card dash-searchable" data-search="pintasan tambah layanan dokter artikel berita promo" aria-labelledby="shortcut-title">
+                <div class="card-head">
+                    <h2 class="shortcut-title" id="shortcut-title">Pintasan</h2>
+                    <span class="card-badge">{!! $gridIcon !!}</span>
                 </div>
-                <a class="adm-link-more" href="{{ route('admin.messages') }}">Lihat semua
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </a>
-            </div>
 
-            @if ($recent->isEmpty())
-                <div class="adm-empty">
-                    <span class="adm-empty-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.8 8.8 0 0 1-3.4-.7L3.5 21l1.7-5A8 8 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5Z"/></svg>
-                    </span>
-                    <h3>Belum ada pesan masuk</h3>
-                    <p>Pesan yang dikirim pengunjung lewat halaman Hubungi Kami akan muncul di sini.</p>
-                    <a class="adm-btn-soft" href="{{ url('/hubungi-kami') }}" target="_blank" rel="noopener">Buka Form Hubungi Kami</a>
-                </div>
-            @else
-                <ul class="adm-recent">
-                    @foreach ($recent as $m)
-                        <li class="adm-recent-item">
-                            <span class="adm-avatar adm-avatar-soft">{{ strtoupper(substr($m->nama, 0, 1)) }}</span>
-                            <div class="adm-recent-main">
-                                <div class="adm-recent-top">
-                                    <strong>{{ $m->nama }}</strong>
-                                    <span class="adm-badge">{{ $m->layanan }}</span>
-                                    <time datetime="{{ $m->created_at->toIso8601String() }}">{{ $m->created_at->timezone('Asia/Jakarta')->format('d/m/Y · H:i') }} WIB</time>
-                                </div>
-                                <p class="adm-recent-contact">{{ $m->email }}@if ($m->perusahaan) · {{ $m->perusahaan }}@endif</p>
-                                <p class="adm-recent-msg">{{ \Illuminate\Support\Str::limit($m->pesan, 140) }}</p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </section>
-
-        <section class="adm-panel adm-panel-pages">
-            <div class="adm-panel-head">
-                <div>
-                    <h2>Akses Cepat Halaman</h2>
-                    <p>Pratinjau halaman publik landing page.</p>
-                </div>
-            </div>
-            <ul class="adm-pages">
-                @foreach ($pages as $p)
-                    <li>
-                        <a href="{{ $p['href'] }}" target="_blank" rel="noopener">
-                            <span class="adm-page-dot" aria-hidden="true"></span>
-                            <span class="adm-page-text"><strong>{{ $p['name'] }}</strong><small>{{ $p['desc'] }}</small></span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-                        </a>
+                <ul class="shortcut-list">
+                    <li data-search="tambah layanan">
+                        <button class="shortcut-item" type="button" data-soon="Tambah Layanan">
+                            <span class="shortcut-ic">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v4.8a4.2 4.2 0 0 0 8.4 0V3"/><path d="M9.2 12v1.6a5 5 0 0 0 10 0v-1.2"/><circle cx="19.2" cy="10.4" r="2"/></svg>
+                            </span>
+                            <span>Tambah Layanan</span>
+                            <span class="shortcut-arrow">{!! $arrowIcon !!}</span>
+                        </button>
                     </li>
-                @endforeach
-            </ul>
-        </section>
+                    <li data-search="tambah dokter">
+                        <button class="shortcut-item" type="button" data-soon="Tambah Dokter">
+                            <span class="shortcut-ic">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17.5 13.5a5.3 5.3 0 0 1 3.7 5"/></svg>
+                            </span>
+                            <span>Tambah Dokter</span>
+                            <span class="shortcut-arrow">{!! $arrowIcon !!}</span>
+                        </button>
+                    </li>
+                    <li data-search="tambah artikel dan berita">
+                        <button class="shortcut-item" type="button" data-soon="Tambah Artikel dan Berita">
+                            <span class="shortcut-ic">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11h6M9 14.5h6M9 18h4"/></svg>
+                            </span>
+                            <span>Tambah Artikel dan Berita</span>
+                            <span class="shortcut-arrow">{!! $arrowIcon !!}</span>
+                        </button>
+                    </li>
+                    <li data-search="tambah promo">
+                        <button class="shortcut-item" type="button" data-soon="Tambah Promo">
+                            <span class="shortcut-ic">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.9 8.6a4 4 0 0 1 4.7-4.7 4 4 0 0 1 6.8 0 4 4 0 0 1 4.7 4.7 4 4 0 0 1 0 6.8 4 4 0 0 1-4.7 4.7 4 4 0 0 1-6.8 0 4 4 0 0 1-4.7-4.7 4 4 0 0 1 0-6.8Z"/><path d="m15 9-6 6"/><circle cx="9" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r=".9" fill="currentColor" stroke="none"/></svg>
+                            </span>
+                            <span>Tambah Promo</span>
+                            <span class="shortcut-arrow">{!! $arrowIcon !!}</span>
+                        </button>
+                    </li>
+                </ul>
+            </section>
+
+            <article class="stat-card activity-card is-plain dash-searchable" data-search="aktivitas activity log">
+                <div class="card-head">
+                    <h2 class="stat-title">Aktivitas</h2>
+                    <span class="card-badge">{!! $gridIcon !!}</span>
+                </div>
+                <p class="stat-value">{{ $stats['activities'] }}</p>
+                <p class="stat-meta">
+                    <span>{{ $stats['activities_today'] }} Hari Ini</span>
+                    <i aria-hidden="true">|</i>
+                    <span>{{ max(0, $stats['activities'] - $stats['activities_today']) }} Sebelumnya</span>
+                </p>
+            </article>
+        </div>
     </div>
 @endsection
