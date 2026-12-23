@@ -19,46 +19,151 @@
 
     <main>
         {{-- ================= HERO ================= --}}
-        <section class="hero" aria-label="Solusi Kesehatan Terpadu untuk Anda">
-            <img src="{{ asset('images/hero.webp') }}"
-                 alt="Solusi Kesehatan Terpadu untuk Anda. Medilab hadir dengan berbagai layanan kesehatan terpadu, mulai dari pemeriksaan laboratorium hingga layanan klinik, untuk mendukung kesehatan Anda dan keluarga. 40+ Tahun Melayani, 40+ Customer, ISO 9001:2015."
-                 width="1888" height="880" fetchpriority="high">
-            <a class="hero-link hl-1" href="{{ url('/hubungi-kami') }}" aria-label="Hubungi Kami"></a>
-            <a class="hero-link hl-2" href="#layanan" aria-label="Jelajahi Layanan"></a>
+        @php
+            $heroModel = $hero ?? new \App\Models\HeroBanner(\App\Http\Controllers\Admin\HeroBannerController::DEFAULTS);
+            $heroImageFile = $heroModel->image ?: 'images/hero-background.webp';
+            if ($heroImageFile === 'images/hero.webp') {
+                $heroImageFile = 'images/hero-background.webp';
+            }
+            $heroImageUrl = str_starts_with($heroImageFile, 'images/')
+                ? asset($heroImageFile)
+                : asset('uploads/hero-banner/' . basename($heroImageFile));
+            $heroTitleHtml = \App\Http\Controllers\Admin\HeroBannerController::cleanHtml($heroModel->title ?? '');
+            $heroSubtitle = trim((string) ($heroModel->subtitle ?? ''));
+            $heroActions = array_values(array_filter($heroModel->actions ?? [], function ($a) {
+                return is_array($a)
+                    && trim((string) ($a['label'] ?? '')) !== ''
+                    && trim((string) ($a['url'] ?? '')) !== ''
+                    && ! preg_match('/^\s*javascript:/i', (string) $a['url']);
+            }));
+            $heroAchievements = array_values(array_filter($heroModel->achievements ?? [], function ($a) {
+                return is_array($a)
+                    && (trim((string) ($a['title'] ?? '')) !== '' || trim((string) ($a['subtitle'] ?? '')) !== '');
+            }));
+            $heroAlt = trim(strip_tags($heroTitleHtml)) ?: 'Solusi Kesehatan Terpadu untuk Anda';
+        @endphp
+
+        <section class="hero hero-cms" aria-label="{{ $heroAlt }}">
+            <img class="hero-img" src="{{ $heroImageUrl }}" alt="{{ $heroAlt }} — Medilab" width="1888" height="880" fetchpriority="high">
+            <div class="hero-overlay" aria-hidden="true"></div>
+
+            <div class="hero-cms-content">
+                @if ($heroTitleHtml !== '')
+                    <h1 class="hero-cms-title">{!! $heroTitleHtml !!}</h1>
+                @endif
+
+                @if ($heroSubtitle !== '')
+                    <p class="hero-cms-sub">{{ $heroSubtitle }}</p>
+                @endif
+
+                @if (count($heroActions))
+                    <div class="hero-cms-actions">
+                        @foreach ($heroActions as $i => $action)
+                            @php $isPrimary = $i === 0; @endphp
+                            <a class="hero-cms-btn {{ $isPrimary ? 'is-primary' : 'is-secondary' }}" href="{{ $action['url'] }}">
+                                @if ($isPrimary)
+                                    <svg class="hero-cms-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                    <span>{{ $action['label'] }}</span>
+                                @else
+                                    <span>{{ $action['label'] }}</span>
+                                    <svg class="hero-cms-btn-ic is-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if (count($heroAchievements))
+                    <ul class="hero-cms-stats" aria-label="Pencapaian Medilab">
+                        @foreach ($heroAchievements as $achievement)
+                            @php $iconKey = $achievement['icon'] ?? 'tahun'; @endphp
+                            <li>
+                                <span class="hero-stat-ic" aria-hidden="true">
+                                    @if (in_array($iconKey, ['klien', 'dokter'], true))
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M2.8 19a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.3a2.8 2.8 0 0 1 0 5.4M17.4 13.2a5 5 0 0 1 3.8 4.8"/></svg>
+                                    @elseif ($iconKey === 'klinik')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5V20"/><path d="M2.5 20h19M16 10h2.2a1.3 1.3 0 0 1 1.3 1.3V20"/><path d="M8 9h4M8 13h4M8 17h4"/></svg>
+                                    @elseif ($iconKey === 'jam')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+                                    @elseif ($iconKey === 'kepuasan')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 6.8"/></svg>
+                                    @else
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.57 5.2 5.74.84-4.15 4.04.98 5.72L12 16.7l-5.14 2.7.98-5.72L3.69 9.64l5.74-.84L12 3.6Z"/></svg>
+                                    @endif
+                                </span>
+                                <div class="hero-stat-text">
+                                    @if (trim((string) ($achievement['title'] ?? '')) !== '')
+                                        <strong>{{ $achievement['title'] }}</strong>
+                                    @endif
+                                    @if (trim((string) ($achievement['subtitle'] ?? '')) !== '')
+                                        <small>{{ $achievement['subtitle'] }}</small>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
         </section>
 
         {{-- ================= TENTANG KAMI ================= --}}
+        @php
+            $aboutModel = $about ?? new \App\Models\AboutSection(\App\Http\Controllers\Admin\TentangKamiController::DEFAULTS);
+            $aboutLabel = trim((string) ($aboutModel->subtitle ?? '')) ?: 'Tentang Kami';
+            $aboutTitleHtml = \App\Http\Controllers\Admin\TentangKamiController::renderTitle($aboutModel->title ?? '', $aboutModel);
+        @endphp
         <section id="tentang" aria-labelledby="about-title">
-            <p class="label about-label">Tentang Kami</p>
-            <h2 class="about-lines" id="about-title">
-                <span class="about-line">Kami menyediakan layanan kesehatan</span>
-                <span class="about-line"><img class="pill p1" src="{{ asset('images/about-pill-1.webp') }}" alt="" width="184" height="85">dasar dan spesialistik yang</span>
-                <span class="about-line">mengutamakan mutu, <img class="pill p2" src="{{ asset('images/about-pill-2.webp') }}" alt="" width="179" height="83">kepercayaan,</span>
-                <span class="about-line">dan kenyamanan pasien <img class="pill p3" src="{{ asset('images/about-pill-3.webp') }}" alt="" width="179" height="80"></span>
-            </h2>
+            <p class="label about-label">{{ $aboutLabel }}</p>
+            <h2 class="about-lines" id="about-title">{!! $aboutTitleHtml !!}</h2>
         </section>
 
         {{-- ================= LAYANAN KAMI ================= --}}
+        @php
+            $layananModel = $layananKami ?? \App\Http\Controllers\Admin\LayananKamiController::defaultSection();
+            $layananTitleHtml = \App\Http\Controllers\Admin\LayananKamiController::cleanHtml($layananModel->title ?? '');
+            $layananSubtitle = trim((string) ($layananModel->subtitle ?? ''));
+            $layananCards = \App\Http\Controllers\Admin\LayananKamiController::resolvedItems(is_array($layananModel->items) ? $layananModel->items : []);
+        @endphp
         <section id="layanan" aria-labelledby="layanan-title">
             <p class="label layanan-label">Layanan Kami</p>
-            <h2 class="heading layanan-title" id="layanan-title"><span class="g">Solusi Kesehatan</span> untuk<br>Setiap <span class="g">Kebutuhan</span> Anda</h2>
-            <p class="layanan-desc">Temukan berbagai layanan kesehatan Medialys yang dirancang untuk mendukung kebutuhan pemeriksaan, konsultasi, hingga perawatan Anda.</p>
+            <h2 class="heading layanan-title" id="layanan-title">{!! $layananTitleHtml !!}</h2>
+            <p class="layanan-desc">{!! nl2br(e($layananSubtitle)) !!}</p>
 
-            <div class="arrows layanan-arrows">
-                <button class="circ gray" type="button" aria-label="Layanan sebelumnya">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                </button>
-                <button class="circ green" type="button" aria-label="Layanan berikutnya">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </button>
-            </div>
+            @if (count($layananCards))
+                <div class="arrows layanan-arrows">
+                    <button class="circ gray" type="button" data-svc-prev aria-label="Layanan sebelumnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </button>
+                    <button class="circ green" type="button" data-svc-next aria-label="Layanan berikutnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
 
-            <a class="svc svc-1" href="#layanan" aria-label="Radiologi â€” Walk-In, 4 Layanan, 3 Tenaga Medis">
-                <img src="{{ asset('images/service-1.webp') }}" alt="Radiologi â€” Walk-In, 4 Layanan, 3 Tenaga Medis" width="309" height="381" loading="lazy">
-            </a>
-            <a class="svc svc-2" href="#layanan" aria-label="Medical Check Up (MCU) â€” On-Site, Walk-In, 1 Layanan, 3 Tenaga Medis">
-                <img src="{{ asset('images/service-2.webp') }}" alt="Medical Check Up (MCU) â€” On-Site, Walk-In, 1 Layanan, 3 Tenaga Medis" width="309" height="381" loading="lazy">
-            </a>
+                <div class="svc-slides" data-svc-slides>
+                    @foreach (array_chunk($layananCards, 2) as $slideIndex => $pair)
+                        <div class="svc-slide{{ $slideIndex === 0 ? ' is-active' : '' }}" data-svc-slide>
+                            @foreach ($pair as $cardIndex => $card)
+                                <a class="svc svc-{{ $cardIndex + 1 }} svc-dynamic" href="{{ $card['url'] }}" aria-label="{{ $card['name'] }} — {{ implode(', ', $card['tags']) }}">
+                                    <img src="{{ $card['image'] }}" alt="{{ $card['name'] }}" width="760" height="570" loading="lazy">
+                                    <span class="svc-shade" aria-hidden="true"></span>
+                                    <span class="svc-tags">
+                                        @foreach ($card['tags'] as $tag)
+                                            <span>{{ $tag }}</span>
+                                        @endforeach
+                                    </span>
+                                    <span class="svc-body">
+                                        <strong class="svc-name">{{ $card['name'] }}</strong>
+                                        <span class="svc-desc">{{ $card['desc'] }}</span>
+                                    </span>
+                                    <span class="svc-go" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         {{-- ================= TENAGA PROFESIONAL / DOKTER ================= --}}

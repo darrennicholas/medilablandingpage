@@ -13,7 +13,50 @@
     window.admShowToast = showToast;
 
     const flash = document.getElementById('admFlash');
-    if (flash && flash.dataset.flash) {
+    const errorFlash = document.getElementById('admErrorFlash');
+    const alertBackdrop = document.getElementById('admAlertBackdrop');
+    const alertDialog = document.getElementById('admAlert');
+    const alertTitle = document.getElementById('admAlertTitle');
+    const alertMessage = document.getElementById('admAlertMessage');
+    const alertIcon = document.getElementById('admAlertIcon');
+    const alertClose = document.getElementById('admAlertClose');
+    const loading = document.getElementById('admLoading');
+    const loadingLabel = document.getElementById('admLoadingLabel');
+    const cmsForms = [...document.querySelectorAll('#hbForm, #aboutForm')];
+
+    const showAlert = (message, isError = false) => {
+        if (!alertBackdrop || !alertDialog || !message) return;
+        alertDialog.classList.toggle('is-error', isError);
+        alertTitle.textContent = isError ? 'Periksa kembali' : 'Berhasil';
+        alertMessage.textContent = message;
+        alertIcon.textContent = isError ? '!' : '✓';
+        alertBackdrop.hidden = false;
+        alertClose?.focus();
+    };
+    const closeAlert = () => { if (alertBackdrop) alertBackdrop.hidden = true; };
+    alertClose?.addEventListener('click', closeAlert);
+    alertBackdrop?.addEventListener('click', (event) => {
+        if (event.target === alertBackdrop) closeAlert();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && alertBackdrop && !alertBackdrop.hidden) closeAlert();
+    });
+
+    if (cmsForms.length) {
+        if (flash?.dataset.flash) showAlert(flash.dataset.flash);
+        else if (errorFlash?.dataset.flash) showAlert(errorFlash.dataset.flash, true);
+
+        cmsForms.forEach((form) => form.addEventListener('submit', (event) => {
+            const submitter = event.submitter;
+            if (loading) {
+                loadingLabel.textContent = submitter?.value === 'publish'
+                    ? 'Memublikasikan perubahan...'
+                    : 'Menyimpan perubahan...';
+                loading.hidden = false;
+            }
+            form.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = true; });
+        }));
+    } else if (flash && flash.dataset.flash) {
         showToast(flash.dataset.flash);
     }
 

@@ -20,7 +20,6 @@
 
 @section('content')
     @php
-        $imageUrl = $hero->image ? asset('uploads/hero-banner/' . $hero->image) : null;
         $subtitleVal = old('subtitle', $hero->subtitle ?? '');
     @endphp
 
@@ -186,18 +185,27 @@
             </form>
 
             <aside class="hb-preview-card" aria-labelledby="hbPreviewTitle">
-                <h2 class="hb-preview-title" id="hbPreviewTitle">Preview</h2>
+                <div class="hb-preview-head">
+                    <h2 class="hb-preview-title" id="hbPreviewTitle">Preview</h2>
+                    <span class="hb-preview-live"><i aria-hidden="true"></i>Live</span>
+                </div>
                 <div class="hb-preview-stage" id="hbPreviewStage">
-                    <div class="hb-preview-hero" id="hbPreviewHero">
-                        <img class="hb-preview-img" id="hbPreviewImg" alt="" hidden>
-                        <div class="hb-preview-overlay" aria-hidden="true"></div>
-                        <div class="hb-preview-content">
-                            <div class="hb-preview-heading" id="hbPreviewHeading"></div>
-                            <p class="hb-preview-sub" id="hbPreviewSub"></p>
-                            <div class="hb-preview-actions" id="hbPreviewActions"></div>
-                            <div class="hb-preview-ach" id="hbPreviewAch"></div>
+                    <div class="hb-preview-viewport" id="hbPreviewViewport">
+                        <div class="hb-preview-canvas" id="hbPreviewHero">
+                            <img class="hp-img" id="hbPreviewImg" alt="">
+                            <div class="hp-overlay" aria-hidden="true"></div>
+                            <div class="hp-content">
+                                <div class="hp-title" id="hbPreviewHeading"></div>
+                                <p class="hp-sub" id="hbPreviewSub"></p>
+                                <div class="hp-actions" id="hbPreviewActions"></div>
+                                <ul class="hp-stats" id="hbPreviewAch"></ul>
+                            </div>
                         </div>
                     </div>
+                </div>
+                <div class="hb-preview-foot">
+                    <span>Halaman Beranda</span>
+                    <span>Desktop · 1920 × 880</span>
                 </div>
             </aside>
         </div>

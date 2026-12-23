@@ -126,3 +126,20 @@ if (glassNav) {
 
     targets.forEach((el) => io.observe(el));
 })();
+
+/* ---------- Carousel Layanan Kami (data dari CMS/publik) ---------- */
+(() => {
+    const slides = [...document.querySelectorAll('[data-svc-slide]')];
+    if (slides.length === 0) return;
+
+    let current = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+
+    const showSlide = (index) => {
+        if (slides.length < 2) return;
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    };
+
+    document.querySelector('[data-svc-prev]')?.addEventListener('click', () => showSlide(current - 1));
+    document.querySelector('[data-svc-next]')?.addEventListener('click', () => showSlide(current + 1));
+})();

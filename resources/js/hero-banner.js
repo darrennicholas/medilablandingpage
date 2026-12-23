@@ -32,7 +32,17 @@
     const previewActions = document.getElementById('hbPreviewActions');
     const previewAch = document.getElementById('hbPreviewAch');
 
-    const ICON_MAP = { tahun: '🏆', klien: '👥', kepuasan: '⭐', dokter: '🩺', klinik: '🏥', jam: '⏱' };
+    const previewViewport = document.getElementById('hbPreviewViewport');
+    const ICON_SVG = {
+        tahun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.57 5.2 5.74.84-4.15 4.04.98 5.72L12 16.7l-5.14 2.7.98-5.72L3.69 9.64l5.74-.84L12 3.6Z"/></svg>',
+        klien: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2.8 19a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.3a2.8 2.8 0 0 1 0 5.4M17.4 13.2a5 5 0 0 1 3.8 4.8"/></svg>',
+        kepuasan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.6 4.4 4.4L19 6.8"/></svg>',
+        dokter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2.8 19a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.3a2.8 2.8 0 0 1 0 5.4M17.4 13.2a5 5 0 0 1 3.8 4.8"/></svg>',
+        klinik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5V20"/><path d="M2.5 20h19M16 10h2.2a1.3 1.3 0 0 1 1.3 1.3V20"/><path d="M8 9h4M8 13h4M8 17h4"/></svg>',
+        jam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>',
+    };
+    const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 
     let currentImageSrc = savedImageUrl;
     let objectUrl = null;
@@ -263,6 +273,24 @@
         return items;
     }
 
+    function fitPreview() {
+        if (!previewViewport || !previewHero) return;
+        const width = previewViewport.clientWidth;
+        const height = previewViewport.clientHeight;
+        if (width > 0 && height > 0) {
+            const scale = Math.min(width / 1888, height / 880);
+            previewHero.style.left = `${(width - 1888 * scale) / 2}px`;
+            previewHero.style.top = `${(height - 880 * scale) / 2}px`;
+            previewHero.style.transform = `scale(${scale})`;
+            previewHero.style.setProperty('--pv-scale', String(scale));
+        }
+    }
+
+    window.addEventListener('resize', fitPreview);
+    if (window.ResizeObserver && previewViewport) {
+        new ResizeObserver(fitPreview).observe(previewViewport);
+    }
+
     function updatePreview() {
         if (!previewStage) return;
 
@@ -275,7 +303,7 @@
 
         previewStage.classList.toggle('is-filled', hasAny);
         if (!hasAny) {
-            if (previewImg) { previewImg.hidden = true; previewImg.removeAttribute('src'); }
+            if (previewImg) previewImg.removeAttribute('src');
             if (previewHeading) previewHeading.innerHTML = '';
             if (previewSub) previewSub.textContent = '';
             if (previewActions) previewActions.innerHTML = '';
@@ -283,50 +311,59 @@
             return;
         }
 
-        if (currentImageSrc) {
-            previewImg.src = currentImageSrc;
-            previewImg.hidden = false;
-        } else {
-            previewImg.hidden = true;
-            previewImg.removeAttribute('src');
+        if (previewImg) {
+            if (currentImageSrc) previewImg.src = currentImageSrc;
+            else previewImg.removeAttribute('src');
         }
 
-        const hasText = Boolean(titleText || subtitle || actions.length || achievements.length);
-        previewHero.classList.toggle('no-text', !hasText);
+        if (previewHeading) previewHeading.innerHTML = titleHtml;
+        if (previewSub) previewSub.textContent = subtitle;
 
-        previewHeading.innerHTML = titleHtml;
-        previewSub.textContent = subtitle;
+        if (previewActions) {
+            previewActions.innerHTML = '';
+            actions.forEach((action, i) => {
+                const link = document.createElement('a');
+                link.className = 'hp-btn ' + (i === 0 ? 'is-primary' : 'is-secondary');
+                link.href = action.url || '#';
+                const label = document.createElement('span');
+                label.textContent = action.label;
+                if (i === 0) {
+                    link.insertAdjacentHTML('beforeend', PHONE_SVG);
+                    link.appendChild(label);
+                } else {
+                    link.appendChild(label);
+                    link.insertAdjacentHTML('beforeend', ARROW_SVG);
+                }
+                link.addEventListener('click', (e) => e.preventDefault());
+                previewActions.appendChild(link);
+            });
+        }
 
-        previewActions.innerHTML = '';
-        actions.forEach((action, i) => {
-            const link = document.createElement('a');
-            link.className = 'hb-preview-action' + (i > 0 ? ' is-secondary' : '');
-            link.textContent = action.label;
-            link.href = action.url || '#';
-            if (/^https?:\/\//i.test(action.url || '')) {
-                link.target = '_blank';
-                link.rel = 'noopener';
-            }
-            link.addEventListener('click', (e) => e.preventDefault());
-            previewActions.appendChild(link);
-        });
+        if (previewAch) {
+            previewAch.innerHTML = '';
+            achievements.forEach((item) => {
+                const li = document.createElement('li');
+                const ic = document.createElement('span');
+                ic.className = 'hp-stat-ic';
+                ic.innerHTML = ICON_SVG[item.icon] || ICON_SVG.tahun;
+                const text = document.createElement('div');
+                text.className = 'hp-stat-text';
+                if (item.title) {
+                    const strong = document.createElement('strong');
+                    strong.textContent = item.title;
+                    text.appendChild(strong);
+                }
+                if (item.subtitle) {
+                    const small = document.createElement('small');
+                    small.textContent = item.subtitle;
+                    text.appendChild(small);
+                }
+                li.append(ic, text);
+                previewAch.appendChild(li);
+            });
+        }
 
-        previewAch.innerHTML = '';
-        achievements.forEach((item) => {
-            const cell = document.createElement('div');
-            cell.className = 'hb-preview-ach-item';
-            const ic = document.createElement('span');
-            ic.className = 'hb-preview-ach-ic';
-            ic.textContent = ICON_MAP[item.icon] || '★';
-            const t = document.createElement('span');
-            t.className = 'hb-preview-ach-title';
-            t.textContent = item.title;
-            const s = document.createElement('span');
-            s.className = 'hb-preview-ach-sub';
-            s.textContent = item.subtitle;
-            cell.append(ic, t, s);
-            previewAch.appendChild(cell);
-        });
+        requestAnimationFrame(fitPreview);
     }
 
     if (subtitleInput) subtitleInput.addEventListener('input', updatePreview);

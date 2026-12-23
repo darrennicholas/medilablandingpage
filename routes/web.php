@@ -4,10 +4,35 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HeroBannerController;
+use App\Http\Controllers\Admin\LayananKamiController;
+use App\Http\Controllers\Admin\TentangKamiController;
 use App\Http\Controllers\ContactController;
+use App\Models\AboutSection;
+use App\Models\HeroBanner;
+use App\Models\LayananSection;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'landing');
+Route::get('/', function () {
+    $hero = HeroBannerController::withDefaults(HeroBanner::query()
+        ->where('status', 'publish')
+        ->whereNotNull('published_at')
+        ->orderByDesc('published_at')
+        ->first());
+
+    $about = AboutSection::query()
+        ->where('status', 'publish')
+        ->whereNotNull('published_at')
+        ->orderByDesc('published_at')
+        ->first() ?? new AboutSection(TentangKamiController::DEFAULTS);
+
+    $layananKami = LayananSection::query()
+        ->where('status', 'publish')
+        ->whereNotNull('published_at')
+        ->orderByDesc('published_at')
+        ->first() ?? LayananKamiController::defaultSection();
+
+    return view('landing', ['hero' => $hero, 'about' => $about, 'layananKami' => $layananKami]);
+});
 Route::view('/tentang', 'tentang')->name('tentang');
 Route::view('/layanan', 'layanan')->name('layanan');
 Route::view('/layanan/hemodialisa', 'layanan-hemodialisa')->name('layanan.hemodialisa');
@@ -41,6 +66,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/pesan', [DashboardController::class, 'messages'])->name('messages');
         Route::get('/beranda/hero-banner', [HeroBannerController::class, 'edit'])->name('hero-banner');
         Route::post('/beranda/hero-banner', [HeroBannerController::class, 'save'])->name('hero-banner.save');
+        Route::get('/beranda/tentang-kami', [TentangKamiController::class, 'edit'])->name('tentang-kami');
+        Route::post('/beranda/tentang-kami', [TentangKamiController::class, 'save'])->name('tentang-kami.save');
+        Route::get('/beranda/layanan-kami', [LayananKamiController::class, 'edit'])->name('layanan-kami');
+        Route::post('/beranda/layanan-kami', [LayananKamiController::class, 'save'])->name('layanan-kami.save');
 
         Route::get('/beranda/{page}', [CmsPageController::class, 'beranda'])
             ->whereIn('page', array_keys(CmsPageController::BERANDA_PAGES))

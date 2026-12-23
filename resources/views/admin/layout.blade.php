@@ -3,9 +3,13 @@
     $adminName = $adminUser->name ?? 'Admin';
     $adminEmail = $adminUser->email ?? 'admin@medilab.com';
     $adminInitial = mb_strtoupper(mb_substr($adminName, 0, 1));
-    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.beranda.*', 'admin.module');
-    $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.beranda.*');
-    $activeBerandaSub = request()->routeIs('admin.beranda.page') ? request()->route('page') : null;
+    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.beranda.*', 'admin.module');
+    $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.beranda.*');
+    $activeBerandaSub = request()->routeIs('admin.tentang-kami')
+        ? 'tentang-kami'
+        : (request()->routeIs('admin.layanan-kami')
+            ? 'layanan-kami'
+            : (request()->routeIs('admin.beranda.page') ? request()->route('page') : null));
     $activeModule = request()->routeIs('admin.module') ? request()->route('module') : null;
 @endphp
 <!DOCTYPE html>
@@ -23,14 +27,16 @@
         (function () {
             var root = document.documentElement;
             var fit = function () {
-                var w = root.clientWidth;
-                if (w <= 1080) {
+                var width = root.clientWidth;
+                if (width <= 1080) {
                     root.style.setProperty('--adm-scale', '1');
                     root.style.setProperty('--adm-vh', '100vh');
+                    root.style.setProperty('--adm-shell-width', '100%');
                     return;
                 }
-                var scale = Math.min(1, w / 2000);
+                var scale = Math.min(1, (width / 2000) * 1.02);
                 root.style.setProperty('--adm-scale', String(scale));
+                root.style.setProperty('--adm-shell-width', Math.min(2000, width / scale) + 'px');
                 root.style.setProperty('--adm-vh', (window.innerHeight / scale) + 'px');
             };
             fit();
@@ -73,7 +79,14 @@
                 <div class="side-sub" id="sideBerandaMenu" aria-label="Submenu Beranda" @if (! $isBerandaPage) hidden @endif>
                     <a class="side-sub-link{{ request()->routeIs('admin.hero-banner') ? ' is-active' : '' }}" href="{{ route('admin.hero-banner') }}" @if (request()->routeIs('admin.hero-banner')) aria-current="page" @endif>Hero Banner</a>
                     @foreach (\App\Http\Controllers\Admin\CmsPageController::BERANDA_PAGES as $slug => $meta)
-                        <a class="side-sub-link{{ $activeBerandaSub === $slug ? ' is-active' : '' }}" href="{{ route('admin.beranda.page', ['page' => $slug]) }}" @if ($activeBerandaSub === $slug) aria-current="page" @endif>{{ $meta['title'] }}</a>
+                        @php
+                            $subUrl = match ($slug) {
+                                'tentang-kami' => route('admin.tentang-kami'),
+                                'layanan-kami' => route('admin.layanan-kami'),
+                                default => route('admin.beranda.page', ['page' => $slug]),
+                            };
+                        @endphp
+                        <a class="side-sub-link{{ $activeBerandaSub === $slug ? ' is-active' : '' }}" href="{{ $subUrl }}" @if ($activeBerandaSub === $slug) aria-current="page" @endif>{{ $meta['title'] }}</a>
                     @endforeach
                 </div>
 
@@ -180,6 +193,17 @@
 
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 <span id="admFlash" data-flash="{{ session('success') }}" hidden></span>
+<span id="admErrorFlash" data-flash="{{ $errors->first() }}" hidden></span>
+<div class="adm-loading" id="admLoading" aria-live="polite" aria-busy="true" hidden>
+    <div class="adm-loading-card"><span class="adm-spinner" aria-hidden="true"></span><strong id="admLoadingLabel">Menyimpan perubahan...</strong><small>Mohon tunggu sebentar</small></div>
+</div>
+<div class="adm-alert-backdrop" id="admAlertBackdrop" hidden>
+    <section class="adm-alert-dialog" id="admAlert" role="alertdialog" aria-modal="true" aria-labelledby="admAlertTitle" aria-describedby="admAlertMessage">
+        <span class="adm-alert-icon" id="admAlertIcon" aria-hidden="true">✓</span>
+        <h2 id="admAlertTitle">Berhasil</h2><p id="admAlertMessage"></p>
+        <button type="button" id="admAlertClose">OK</button>
+    </section>
+</div>
 @stack('scripts')
 </body>
 </html>
