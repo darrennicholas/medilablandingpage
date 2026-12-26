@@ -18,46 +18,111 @@
     const alertDialog = document.getElementById('admAlert');
     const alertTitle = document.getElementById('admAlertTitle');
     const alertMessage = document.getElementById('admAlertMessage');
-    const alertIcon = document.getElementById('admAlertIcon');
-    const alertClose = document.getElementById('admAlertClose');
+    const alertConfirm = document.getElementById('admAlertClose');
+    const alertCancel = document.getElementById('admAlertCancel');
     const loading = document.getElementById('admLoading');
     const loadingLabel = document.getElementById('admLoadingLabel');
     const cmsForms = [...document.querySelectorAll('#hbForm, #aboutForm')];
 
-    const showAlert = (message, isError = false) => {
-        if (!alertBackdrop || !alertDialog || !message) return;
-        alertDialog.classList.toggle('is-error', isError);
-        alertTitle.textContent = isError ? 'Periksa kembali' : 'Berhasil';
-        alertMessage.textContent = message;
-        alertIcon.textContent = isError ? '!' : '✓';
-        alertBackdrop.hidden = false;
-        alertClose?.focus();
+    let alertResolver = null;
+
+    const settleAlert = (result) => {
+        if (alertBackdrop) alertBackdrop.hidden = true;
+        const resolver = alertResolver;
+        alertResolver = null;
+        if (resolver) resolver(Boolean(result));
     };
-    const closeAlert = () => { if (alertBackdrop) alertBackdrop.hidden = true; };
-    alertClose?.addEventListener('click', closeAlert);
+
+    const admAlert = ({ icon = 'success', title = 'Berhasil', text = '', showCancel = false, confirmText = 'Oke', cancelText = 'Batal' } = {}) => new Promise((resolve) => {
+        if (!alertBackdrop || !alertDialog) {
+            if (showCancel) { resolve(window.confirm(text || title)); return; }
+            window.alert(text || title);
+            resolve(true);
+            return;
+        }
+        if (alertResolver) {
+            const previous = alertResolver;
+            alertResolver = null;
+            previous(false);
+        }
+        if (loading) loading.hidden = true;
+        alertBackdrop.dataset.state = icon;
+        if (alertTitle) alertTitle.textContent = title;
+        if (alertMessage) {
+            alertMessage.textContent = text || '';
+            alertMessage.hidden = !text;
+        }
+        if (alertConfirm) alertConfirm.textContent = confirmText;
+        if (alertCancel) {
+            alertCancel.textContent = cancelText;
+            alertCancel.hidden = !showCancel;
+        }
+        alertBackdrop.hidden = false;
+        alertResolver = resolve;
+        (showCancel ? alertCancel : alertConfirm)?.focus();
+    });
+
+    window.admAlert = admAlert;
+    window.admConfirm = (options = {}) => admAlert({
+        icon: 'warning',
+        title: options.title || 'Konfirmasi',
+        text: options.text || '',
+        showCancel: true,
+        confirmText: options.confirmText || 'Ya, hapus',
+        cancelText: options.cancelText || 'Batal',
+    });
+
+    window.admShowLoading = (message = 'Memproses permintaan...') => {
+        if (!loading) return;
+        if (loadingLabel) loadingLabel.textContent = message;
+        loading.hidden = false;
+    };
+    window.admHideLoading = () => { if (loading) loading.hidden = true; };
+
+    alertConfirm?.addEventListener('click', () => settleAlert(true));
+    alertCancel?.addEventListener('click', () => settleAlert(false));
     alertBackdrop?.addEventListener('click', (event) => {
-        if (event.target === alertBackdrop) closeAlert();
+        if (event.target === alertBackdrop) settleAlert(false);
     });
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && alertBackdrop && !alertBackdrop.hidden) closeAlert();
+        if (event.key === 'Escape' && alertBackdrop && !alertBackdrop.hidden) {
+            event.preventDefault();
+            settleAlert(false);
+        }
     });
 
-    if (cmsForms.length) {
-        if (flash?.dataset.flash) showAlert(flash.dataset.flash);
-        else if (errorFlash?.dataset.flash) showAlert(errorFlash.dataset.flash, true);
+    const flashMessage = (flash?.dataset.flash || '').trim();
+    const errorMessage = (errorFlash?.dataset.flash || '').trim();
+    if (errorMessage) {
+        admAlert({ icon: 'error', title: 'Permintaan gagal', text: errorMessage });
+    } else if (flashMessage) {
+        admAlert({ icon: 'success', title: 'Berhasil', text: flashMessage });
+    }
 
+    if (cmsForms.length) {
         cmsForms.forEach((form) => form.addEventListener('submit', (event) => {
             const submitter = event.submitter;
+            if (submitter?.name) {
+                let submitField = form.querySelector(`input[type="hidden"][data-submit-name="${submitter.name}"]`);
+                if (!submitField) {
+                    submitField = document.createElement('input');
+                    submitField.type = 'hidden';
+                    submitField.name = submitter.name;
+                    submitField.dataset.submitName = submitter.name;
+                    form.appendChild(submitField);
+                }
+                submitField.value = submitter.value;
+            }
             if (loading) {
-                loadingLabel.textContent = submitter?.value === 'publish'
-                    ? 'Memublikasikan perubahan...'
-                    : 'Menyimpan perubahan...';
+                if (loadingLabel) {
+                    loadingLabel.textContent = submitter?.value === 'publish'
+                        ? 'Menyimpan & mempublikasikan ke website utama...'
+                        : 'Menyimpan sebagai draft di admin panel...';
+                }
                 loading.hidden = false;
             }
             form.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = true; });
         }));
-    } else if (flash && flash.dataset.flash) {
-        showToast(flash.dataset.flash);
     }
 
     // Modul yang belum tersedia memberi umpan balik singkat (tidak ada link mati).
@@ -68,19 +133,19 @@
         });
     });
 
-    // Toggle submenu Beranda di sidebar CMS.
-    const berandaToggle = document.getElementById('sideBerandaToggle');
-    const berandaMenu = document.getElementById('sideBerandaMenu');
-
-    if (berandaToggle && berandaMenu) {
-        berandaToggle.addEventListener('click', () => {
-            const expanded = berandaToggle.getAttribute('aria-expanded') === 'true';
+    // Toggle submenu Beranda & Tentang di sidebar CMS.
+    [['sideBerandaToggle', 'sideBerandaMenu'], ['sideTentangToggle', 'sideTentangMenu']].forEach(([toggleId, menuId]) => {
+        const toggle = document.getElementById(toggleId);
+        const menu = document.getElementById(menuId);
+        if (!toggle || !menu) return;
+        toggle.addEventListener('click', () => {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
             const next = !expanded;
-            berandaToggle.setAttribute('aria-expanded', String(next));
-            berandaToggle.classList.toggle('is-active', next);
-            berandaMenu.hidden = !next;
+            toggle.setAttribute('aria-expanded', String(next));
+            toggle.classList.toggle('is-active', next);
+            menu.hidden = !next;
         });
-    }
+    });
 
     // Filter menu sidebar.
     const sideSearch = document.getElementById('sideMenuSearch');

@@ -140,11 +140,27 @@
     }
 
     if (rows) {
-        rows.addEventListener('click', (e) => {
+        rows.addEventListener('click', async (e) => {
             const del = e.target.closest('[data-action="delete"]');
             if (del) {
-                del.closest('.ly-row')?.remove();
+                const row = del.closest('.ly-row');
+                if (!row) return;
+                const confirmed = typeof window.admConfirm === 'function'
+                    ? await window.admConfirm({
+                        title: 'Hapus layanan?',
+                        text: 'Layanan ini akan dihapus dari daftar. Perubahan tersimpan setelah klik Draft atau Publish.',
+                        confirmText: 'Ya, hapus',
+                        cancelText: 'Batal',
+                    })
+                    : window.confirm('Hapus layanan ini?');
+                if (!confirmed) return;
+                row.remove();
                 refreshRows();
+                if (typeof window.admAlert === 'function') {
+                    window.admAlert({ icon: 'success', title: 'Berhasil', text: 'Layanan berhasil dihapus.' });
+                } else if (typeof window.admShowToast === 'function') {
+                    window.admShowToast('Layanan berhasil dihapus.');
+                }
                 return;
             }
             const move = e.target.closest('.ly-move');
@@ -303,9 +319,9 @@
         const width = previewViewport.clientWidth;
         const height = previewViewport.clientHeight;
         if (width > 0 && height > 0) {
-            const scale = Math.min(width / 760, height / 270);
+            const scale = Math.min(width / 760, height / 360);
             previewCanvas.style.left = `${(width - 760 * scale) / 2}px`;
-            previewCanvas.style.top = `${(height - 270 * scale) / 2}px`;
+            previewCanvas.style.top = `${(height - 360 * scale) / 2}px`;
             previewCanvas.style.transform = `scale(${scale})`;
         }
     }

@@ -3,7 +3,7 @@
 <header class="thdr" id="thdr">
     <div class="thdr-bar" aria-hidden="true"></div>
     <a class="thdr-logo" href="{{ $isHome ? '#beranda' : url('/') }}" aria-label="Medilab — Laboratorium Klinik & Medialys, kembali ke Beranda">
-        <img src="{{ asset('images/logo-header.png') }}" alt="Medilab — Laboratorium Klinik & Medialys" width="213" height="33">
+        <img src="{{ asset('images/logo-header.png') }}?v=2" alt="Medilab — Laboratorium Klinik & Medialys" width="213" height="33">
     </a>
     <nav class="thdr-nav" aria-label="Navigasi utama">
         <a class="{{ $isHome ? 'active' : '' }}" href="{{ $isHome ? '#beranda' : url('/') }}" @if($isHome) aria-current="page" @endif>Beranda</a>

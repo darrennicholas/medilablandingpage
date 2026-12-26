@@ -59,12 +59,20 @@
 
                         <div class="about-uploads">
                             @for ($i = 1; $i <= 3; $i++)
-                                <label class="about-upload{{ $images[$i] ? ' is-filled' : '' }}" data-slot="{{ $i }}" title="Klik untuk mengganti gambar {{ $i }}">
-                                    <input type="file" name="image_{{ $i }}" accept="image/jpeg,image/png" hidden>
-                                    <span class="about-upload-plus" @if ($images[$i]) hidden @endif aria-hidden="true">+</span>
-                                    <img class="about-upload-img" src="{{ $images[$i] }}" alt="Gambar {{ $i }}" @if (! $images[$i]) hidden @endif>
-                                    <span class="about-upload-cap">{{ $images[$i] ? 'Gambar ' . $i : 'Unggah gambar' }}</span>
-                                </label>
+                                <div class="about-upload{{ $images[$i] ? ' is-filled' : '' }}" data-slot="{{ $i }}">
+                                    <input class="about-upload-input" type="file" id="aboutImage{{ $i }}" name="image_{{ $i }}" accept="image/jpeg,image/png">
+                                    <label class="about-upload-preview" for="aboutImage{{ $i }}" title="Klik untuk memilih gambar {{ $i }}">
+                                        <span class="about-upload-plus" @if ($images[$i]) hidden @endif aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                            <span>Belum ada gambar</span>
+                                        </span>
+                                        <img class="about-upload-img" src="{{ $images[$i] }}" alt="Gambar {{ $i }}" @if (! $images[$i]) hidden @endif>
+                                    </label>
+                                    <div class="about-upload-foot">
+                                        <span class="about-upload-cap">Gambar {{ $i }}</span>
+                                        <button type="button" class="about-upload-btn">{{ $images[$i] ? 'Ganti Gambar' : 'Unggah Gambar' }}</button>
+                                    </div>
+                                </div>
                             @endfor
                         </div>
                         <p class="hb-error" id="aboutImageError" role="alert" hidden></p>
@@ -103,7 +111,7 @@
                 <div class="hb-form-foot">
                     <button type="button" class="hb-btn hb-btn-soft" id="aboutCancel">Batal</button>
                     <button type="submit" class="hb-btn hb-btn-draft" name="intent" value="draft">Draft</button>
-                    <button type="submit" class="hb-btn hb-btn-publish" name="intent" value="publish">Publish</button>
+                    <button type="submit" class="hb-btn hb-btn-publish" name="intent" value="publish" title="Simpan dan publikasikan ke website utama">Publish</button>
                 </div>
             </form>
 

@@ -3,13 +3,30 @@
     $adminName = $adminUser->name ?? 'Admin';
     $adminEmail = $adminUser->email ?? 'admin@medilab.com';
     $adminInitial = mb_strtoupper(mb_substr($adminName, 0, 1));
-    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.beranda.*', 'admin.module');
-    $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.beranda.*');
+    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*', 'admin.tentang.*', 'admin.module');
+    $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*');
+    $isTentangPage = request()->routeIs('admin.tentang.*');
+    $activeTentangSub = match (true) {
+        request()->routeIs('admin.tentang.deskripsi') => 'deskripsi-singkat',
+        request()->routeIs('admin.tentang.mitra', 'admin.tentang.mitra.*') => 'mitra',
+        request()->routeIs('admin.tentang.visi-misi') => 'visi-misi',
+        request()->routeIs('admin.tentang.fasilitas', 'admin.tentang.fasilitas.*') => 'fasilitas',
+        request()->routeIs('admin.tentang.cabang', 'admin.tentang.cabang.*') => 'cabang-klinik',
+        request()->routeIs('admin.tentang.sertifikat', 'admin.tentang.sertifikat.*') => 'sertifikat',
+        request()->routeIs('admin.tentang.section') => request()->route('section'),
+        default => null,
+    };
     $activeBerandaSub = request()->routeIs('admin.tentang-kami')
         ? 'tentang-kami'
         : (request()->routeIs('admin.layanan-kami')
             ? 'layanan-kami'
-            : (request()->routeIs('admin.beranda.page') ? request()->route('page') : null));
+            : (request()->routeIs('admin.dokter-kami')
+                ? 'dokter-kami'
+                : (request()->routeIs('admin.paket-promo', 'admin.paket-promo.*')
+                    ? 'paket-promo'
+                    : (request()->routeIs('admin.artikel-berita')
+                        ? 'artikel-berita'
+                        : (request()->routeIs('admin.beranda.page') ? request()->route('page') : null)))));
     $activeModule = request()->routeIs('admin.module') ? request()->route('module') : null;
 @endphp
 <!DOCTYPE html>
@@ -17,6 +34,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — CMS Landing Medilab</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
@@ -81,8 +99,10 @@
                     @foreach (\App\Http\Controllers\Admin\CmsPageController::BERANDA_PAGES as $slug => $meta)
                         @php
                             $subUrl = match ($slug) {
-                                'tentang-kami' => route('admin.tentang-kami'),
                                 'layanan-kami' => route('admin.layanan-kami'),
+                                'dokter-kami' => route('admin.dokter-kami'),
+                                'paket-promo' => route('admin.paket-promo'),
+                                'artikel-berita' => route('admin.artikel-berita'),
                                 default => route('admin.beranda.page', ['page' => $slug]),
                             };
                         @endphp
@@ -90,10 +110,27 @@
                     @endforeach
                 </div>
 
-                <a class="side-link{{ $activeModule === 'tentang' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'tentang']) }}" @if ($activeModule === 'tentang') aria-current="page" @endif>
+                <button class="side-link side-link-parent{{ $isTentangPage ? ' is-active' : '' }}" type="button" id="sideTentangToggle" aria-expanded="{{ $isTentangPage ? 'true' : 'false' }}" aria-controls="sideTentangMenu">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16.2a3.4 3.4 0 0 1 6 0M14.5 10h4M14.5 14h3"/></svg>
                     <span>Tentang</span>
-                </a>
+                    <svg class="side-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="side-sub" id="sideTentangMenu" aria-label="Submenu Tentang" @if (! $isTentangPage) hidden @endif>
+                    @foreach (\App\Http\Controllers\Admin\CmsPageController::TENTANG_PAGES as $slug => $meta)
+                        @php
+                            $tentangUrl = match ($slug) {
+                                'deskripsi-singkat' => route('admin.tentang.deskripsi'),
+                                'mitra' => route('admin.tentang.mitra'),
+                                'visi-misi' => route('admin.tentang.visi-misi'),
+                                'fasilitas' => route('admin.tentang.fasilitas'),
+                                'cabang-klinik' => route('admin.tentang.cabang'),
+                                'sertifikat' => route('admin.tentang.sertifikat'),
+                                default => route('admin.tentang.section', ['section' => $slug]),
+                            };
+                        @endphp
+                        <a class="side-sub-link{{ $activeTentangSub === $slug ? ' is-active' : '' }}" href="{{ $tentangUrl }}" @if ($activeTentangSub === $slug) aria-current="page" @endif>{{ $meta['title'] }}</a>
+                    @endforeach
+                </div>
                 <a class="side-link{{ $activeModule === 'layanan' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'layanan']) }}" @if ($activeModule === 'layanan') aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v4.8a4.2 4.2 0 0 0 8.4 0V3"/><path d="M9.2 12v1.6a5 5 0 0 0 10 0v-1.2"/><circle cx="19.2" cy="10.4" r="2"/></svg>
                     <span>Layanan</span>
@@ -197,11 +234,20 @@
 <div class="adm-loading" id="admLoading" aria-live="polite" aria-busy="true" hidden>
     <div class="adm-loading-card"><span class="adm-spinner" aria-hidden="true"></span><strong id="admLoadingLabel">Menyimpan perubahan...</strong><small>Mohon tunggu sebentar</small></div>
 </div>
-<div class="adm-alert-backdrop" id="admAlertBackdrop" hidden>
+<div class="adm-alert-backdrop" id="admAlertBackdrop" hidden data-state="success">
     <section class="adm-alert-dialog" id="admAlert" role="alertdialog" aria-modal="true" aria-labelledby="admAlertTitle" aria-describedby="admAlertMessage">
-        <span class="adm-alert-icon" id="admAlertIcon" aria-hidden="true">✓</span>
-        <h2 id="admAlertTitle">Berhasil</h2><p id="admAlertMessage"></p>
-        <button type="button" id="admAlertClose">OK</button>
+        <span class="adm-alert-icon" id="admAlertIcon" aria-hidden="true">
+            <svg class="adm-alert-symbol adm-alert-symbol-success" viewBox="0 0 48 48" fill="none"><path d="M11 24.5 20 33l17-18" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="adm-alert-symbol adm-alert-symbol-error" viewBox="0 0 48 48" fill="none"><path d="M15 15 33 33M33 15 15 33" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+            <svg class="adm-alert-symbol adm-alert-symbol-warning" viewBox="0 0 48 48" fill="none"><path d="M24 11v17M24 36h.01" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+            <svg class="adm-alert-symbol adm-alert-symbol-info" viewBox="0 0 48 48" fill="none"><path d="M24 21v13M24 14h.01" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+        </span>
+        <h2 id="admAlertTitle">Berhasil</h2>
+        <p id="admAlertMessage"></p>
+        <div class="adm-alert-actions">
+            <button type="button" class="adm-alert-btn adm-alert-cancel" id="admAlertCancel" hidden>Batal</button>
+            <button type="button" class="adm-alert-btn adm-alert-confirm" id="admAlertClose">Oke</button>
+        </div>
     </section>
 </div>
 @stack('scripts')

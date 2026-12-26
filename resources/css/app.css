@@ -715,6 +715,67 @@ ul {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
 }
 
+/* ============ DOKTER KAMI — kartu dinamis dari CMS ============ */
+.doc-slide { display: none; }
+.doc-slide.is-active { display: block; }
+
+.doc-dynamic {
+    background: #f2f3f4;
+}
+
+.doc-dynamic .doc-photo {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    width: auto;
+    height: 300px;
+    transform: translateX(-50%);
+    object-fit: contain;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.08));
+}
+
+.doc-dynamic .doc-info {
+    position: absolute;
+    left: 24px;
+    right: 88px;
+    bottom: 26px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.doc-dynamic .doc-info strong {
+    color: #0b6b38;
+    font-size: 26px;
+    line-height: 1.12;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+}
+
+.doc-dynamic .doc-info small {
+    color: #4c5350;
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 400;
+}
+
+.doc-dynamic .doc-go {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #0b6b38;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+}
+
+.doc-dynamic .doc-go svg { width: 26px; height: 26px; }
+
 /* ============ DOKTER ============ */
 .dokter-label {
     left: 332px;
@@ -836,6 +897,220 @@ ul {
     left: 1196px;
 }
 
+/* ============ PAKET PROMO — kartu dinamis dari CMS ============ */
+.promo-slide { display: none; }
+.promo-slide.is-active { display: block; }
+
+.promo-arrows {
+    left: 1476px;
+    top: 3774px;
+}
+
+.promo-dynamic {
+    background: #123d2a;
+    color: #ffffff;
+}
+
+.promo-dynamic.has-info {
+    background: #ffffff;
+    color: #353535;
+    box-shadow: 0 2px 10px rgba(25, 45, 35, 0.04);
+}
+
+.promo-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 34px 30px 30px;
+    border-radius: 32px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.promo-card-photo {
+    position: absolute;
+    right: 0;
+    bottom: 94px;
+    width: 70%;
+    height: 42%;
+    max-height: 232px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 24px 0 0 24px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    pointer-events: none;
+}
+
+.promo-card-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+}
+
+.promo-card-title {
+    color: #333333;
+    font-size: 23px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.promo-card-sub {
+    margin-top: 8px;
+    color: #4e4e4e;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.promo-card-prices {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    margin-top: 18px;
+}
+
+.promo-card-old,
+.promo-card-new {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.promo-card-old small {
+    margin-top: 1px;
+    color: #bdbdbd;
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 400;
+}
+
+.promo-card-old s {
+    color: #bdbdbd;
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 500;
+    text-decoration-thickness: 1.5px;
+}
+
+.promo-card-new small {
+    margin-top: 6px;
+    color: #0b6b38;
+    font-size: 11.5px;
+    line-height: 1.2;
+    font-weight: 500;
+}
+
+.promo-card-new b {
+    color: #0b6b38;
+    font-size: 52px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -1.4px;
+}
+
+.promo-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 16px;
+    max-width: 72%;
+}
+
+.promo-card-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #3f3f3f;
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+.promo-card-item svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-top: 2px;
+    color: #3a3a3a;
+}
+
+.promo-card-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    margin-top: auto;
+    margin-bottom: 10px;
+    padding-right: 4px;
+    color: #7d8d84;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.promo-card-meta span + span::before {
+    content: '•';
+    margin-right: 8px;
+    color: #b5c2ba;
+}
+
+.promo-card-btn {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: #0b6b38;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.promo-card-btn svg { width: 18px; height: 18px; }
+
+.promo-dynamic.has-info:hover .promo-card-btn {
+    background: #095a2f;
+}
+
+/* ============ ARTIKEL & BERITA — kartu dinamis dari CMS ============ */
+.art-slide { display: none; }
+.art-slide.is-active { display: block; }
+
+.artikel-arrows {
+    left: 1476px;
+    top: 4038px;
+}
+
+.art-tag {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #0b6b38;
+    color: #ffffff;
+    font-size: 12.5px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+}
+
 /* ============ ARTIKEL ============ */
 .artikel-label {
     left: 332px;
@@ -902,11 +1177,12 @@ ul {
 .art-title {
     position: absolute;
     top: 4374px;
+    width: 395px;
     font-size: 16px;
     line-height: 21.33px;
     font-weight: 500;
     color: var(--dark);
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .art-link {
@@ -1262,23 +1538,30 @@ ul {
     box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.45), 0 14px 38px rgba(0, 0, 0, 0.08);
 }
 
+.thdr.is-stuck .thdr-logo { top: 35.33px; }
+.thdr.is-stuck .thdr-nav { top: 30px; }
+.thdr.is-stuck .thdr-btn { top: 28px; }
+
 .thdr-logo {
     position: absolute;
     left: 53.33px;
     top: 49.33px;
     width: 213.33px;
     height: 33.33px;
+    transition: top 0.35s ease;
 }
 
 .thdr-logo img {
+    display: block;
     width: 100%;
     height: 100%;
+    object-fit: contain;
 }
 
 .thdr-nav {
     position: absolute;
-    left: 769px;
-    top: 43px;
+    left: 50%;
+    top: 44px;
     height: 44px;
     display: flex;
     align-items: center;
@@ -1286,6 +1569,8 @@ ul {
     font-size: 15.2px;
     font-weight: 500;
     white-space: nowrap;
+    transform: translateX(-50%);
+    transition: top 0.35s ease;
 }
 
 .thdr-nav a {
@@ -1321,7 +1606,7 @@ ul {
 .thdr-btn {
     position: absolute;
     left: 1750.67px;
-    top: 41.33px;
+    top: 42px;
     width: 136.67px;
     height: 48px;
     border-radius: 24px;
@@ -1333,7 +1618,7 @@ ul {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease, top 0.35s ease;
 }
 
 .thdr-btn:hover {
@@ -1504,4 +1789,70 @@ ul {
     .js .page .rv-media.is-in {
         animation: none !important;
     }
+}
+
+/* ============ TENTANG — DESKRIPSI SINGKAT (dinamis dari CMS) ============ */
+.tentang-desc {
+    left: 0;
+    top: 1134px;
+    width: 1920px;
+    padding: 0 150px;
+    box-sizing: border-box;
+    text-align: center;
+    color: #353535;
+    font-size: 44px;
+    line-height: 54px;
+    font-weight: 450;
+    letter-spacing: -0.2px;
+    white-space: normal;
+}
+
+.tentang-desc br { display: block; }
+.tentang-desc p { margin: 0; }
+.tentang-desc .g { color: var(--green); }
+
+.tentang-stats {
+    position: absolute;
+    left: 330px;
+    right: 330px;
+    top: 1442px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+}
+
+.tentang-stats article {
+    position: relative;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.tentang-stats article + article::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1px;
+    height: 108px;
+    transform: translateY(-50%);
+    background: #cfcfcf;
+}
+
+.tentang-stats strong {
+    display: block;
+    color: #353535;
+    font-size: 72px;
+    line-height: 1;
+    font-weight: 300;
+    letter-spacing: -1.6px;
+}
+
+.tentang-stats strong span { font-size: 0.72em; }
+
+.tentang-stats p {
+    margin: 8px 0 0;
+    color: #353535;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
 }

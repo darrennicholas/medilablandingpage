@@ -1,14 +1,13 @@
 @php
-    $mainTitle = 'PT Interskala Sehat Sejahtera dan STIKes Panti Rapih jalin kerja sama Beasiswa Perawat 2026';
-    $sideArticles = [
-        ['img' => 'artikel-2.webp', 'date' => '14 Juni 2026', 'title' => 'PT Interskala Sehat Sejahtera dan RSJPD Oputa Yi Koo jalin kerja sama', 'alt' => 'Perwakilan PT Interskala Sehat Sejahtera dan RSJPD Oputa Yi Koo berfoto dengan sertifikat kerja sama'],
-        ['img' => 'artikel-3.webp', 'date' => '18 Juni 2026', 'title' => 'PT Interskala Sehat Sejahtera hadir di JNHC 2026 di Shangri-La, Jakarta', 'alt' => 'Tim PT Interskala Sehat Sejahtera berfoto bersama dalam acara JNHC 2026'],
-    ];
-    $gridImg = asset('images/artikel/artikel-1.webp');
-    $mainImg = asset('images/artikel/artikel-main.webp');
-    $mainAlt = 'Tim Medilab dan mitra berfoto bersama usai penandatanganan perjanjian kerja sama beasiswa perawat';
-    $artikelSlug = 'beasiswa-perawat-2026';
-    $detailUrl = url('/artikel/' . $artikelSlug);
+    $artikelKatalog = \App\Support\ArtikelCatalog::all();
+    $mainArtikel = $artikelKatalog[0];
+    $sideArticles = array_slice($artikelKatalog, 1);
+
+    $mainTitle = $mainArtikel['title'];
+    $mainAlt = $mainArtikel['featured_alt'] ?? $mainArtikel['alt'];
+    $gridImg = asset($mainArtikel['image']);
+    $mainImg = asset($mainArtikel['featured_image'] ?? $mainArtikel['image']);
+    $detailUrl = $mainArtikel['url'];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -67,8 +66,8 @@
             @foreach ($sideArticles as $s)
                 <article class="at-side-item at-reveal" data-category="Artikel">
                     <a class="at-side-media" href="{{ $detailUrl }}" aria-label="Baca selengkapnya: {{ $s['title'] }}">
-                        <img src="{{ asset('images/artikel/' . $s['img']) }}" alt="{{ $s['alt'] }}" width="242" height="242" loading="lazy">
-                        <span class="at-tag">Artikel</span>
+                        <img src="{{ asset($s['image']) }}" alt="{{ $s['alt'] }}" width="242" height="242" loading="lazy">
+                        <span class="at-tag">{{ $s['category'] }}</span>
                     </a>
                     <div class="at-side-body">
                         <p class="at-date at-side-date">{{ $s['date'] }}</p>

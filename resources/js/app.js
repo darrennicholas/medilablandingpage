@@ -78,6 +78,8 @@ if (glassNav) {
     add('.about-label', 'rv', 0);
     add('.about-line', 'rv', 0, 90);
     add('.pill', 'rv-media', 110, 80);
+    add('.tentang-desc', 'rv', 0);
+    add('.tentang-stats', 'rv', 110);
 
     // Layanan Kami
     add('.layanan-label', 'rv', 0);
@@ -97,12 +99,14 @@ if (glassNav) {
     add('.promo-label', 'rv', 0);
     add('.promo-title', 'rv', 70);
     add('.promo-desc', 'rv', 140);
+    add('.promo-arrows', 'rv', 190);
     add('.promo', 'rv-media', 170, 110);
 
     // Berita & Artikel
     add('.artikel-label', 'rv', 0);
     add('.artikel-title', 'rv', 70);
     add('.artikel-desc', 'rv', 140);
+    add('.artikel-arrows', 'rv', 170);
     add('.art', 'rv-media', 170, 110);
     add('.art-date', 'rv', 170, 110);
     add('.art-title', 'rv', 230, 110);
@@ -142,4 +146,55 @@ if (glassNav) {
 
     document.querySelector('[data-svc-prev]')?.addEventListener('click', () => showSlide(current - 1));
     document.querySelector('[data-svc-next]')?.addEventListener('click', () => showSlide(current + 1));
+})();
+
+/* ---------- Carousel Dokter Kami (data dari CMS/publik) ---------- */
+(() => {
+    const slides = [...document.querySelectorAll('[data-doc-slide]')];
+    if (slides.length === 0) return;
+
+    let current = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+
+    const showDocSlide = (index) => {
+        if (slides.length < 2) return;
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    };
+
+    document.querySelector('[data-doc-prev]')?.addEventListener('click', () => showDocSlide(current - 1));
+    document.querySelector('[data-doc-next]')?.addEventListener('click', () => showDocSlide(current + 1));
+})();
+
+/* ---------- Carousel Paket Promo (data dari CMS/publik) ---------- */
+(() => {
+    const slides = [...document.querySelectorAll('[data-promo-slide]')];
+    if (slides.length === 0) return;
+
+    let current = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+
+    const showPromoSlide = (index) => {
+        if (slides.length < 2) return;
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    };
+
+    document.querySelector('[data-promo-prev]')?.addEventListener('click', () => showPromoSlide(current - 1));
+    document.querySelector('[data-promo-next]')?.addEventListener('click', () => showPromoSlide(current + 1));
+})();
+
+/* ---------- Carousel Artikel & Berita (data dari CMS/publik) ---------- */
+(() => {
+    const slides = [...document.querySelectorAll('[data-art-slide]')];
+    if (slides.length === 0) return;
+
+    let current = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+
+    const showArtSlide = (index) => {
+        if (slides.length < 2) return;
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    };
+
+    document.querySelector('[data-art-prev]')?.addEventListener('click', () => showArtSlide(current - 1));
+    document.querySelector('[data-art-next]')?.addEventListener('click', () => showArtSlide(current + 1));
 })();

@@ -41,155 +41,207 @@
 
     {{-- ================= HERO ================= --}}
     <section class="t-hero" aria-labelledby="t-hero-title">
-        <h1 class="t-hero-title" id="t-hero-title">
-            <span class="t-hero-line">Kamu menyediakan pelayanan <span class="g">medis dasar</span>, pelayanan</span>
-            <span class="t-hero-line"><span class="g">spesialistik</span>, <span class="g">pemeriksaan&nbsp; penunjang</span>, dan <span class="g">instalasi farmasi</span></span>
-            <span class="t-hero-line">bagi pasien individu serta kebutuhan pemeriksaan</span>
-            <span class="t-hero-line">kesehatan perusahaan.</span>
-        </h1>
+        @php
+            $tentangModel = $tentangDeskripsi ?? \App\Http\Controllers\Admin\TentangDeskripsiController::defaultSection();
+            $tentangDescHtml = \App\Http\Controllers\Admin\TentangDeskripsiController::cleanHtml($tentangModel->description ?? '');
+            $tentangStats = \App\Http\Controllers\Admin\TentangDeskripsiController::resolvedStats(is_array($tentangModel->stats ?? null) ? $tentangModel->stats : []);
+        @endphp
+        <h1 class="t-hero-title" id="t-hero-title">{!! $tentangDescHtml !!}</h1>
     </section>
 
     {{-- ================= STATISTIK ================= --}}
     <section class="t-stats" aria-label="Pencapaian Medilab">
-        <div class="t-stat t-stat-1">
-            <p class="t-num"><span class="t-count" data-target="40">00</span><span class="t-plus">+</span></p>
-            <p class="t-cap">tahun melayani klien</p>
-        </div>
-        <div class="t-stat t-stat-2">
-            <p class="t-num"><span class="t-count" data-target="40">00</span><span class="t-plus">+</span></p>
-            <p class="t-cap">klien aktif mempercayai kami</p>
-        </div>
-        <div class="t-stat t-stat-3">
-            <p class="t-num"><span class="t-count" data-target="40">00</span><span class="t-plus">+</span></p>
-            <p class="t-cap">kepuasan karyawan</p>
-        </div>
+        @foreach ($tentangStats as $si => $stat)
+            @php
+                $statParts = \App\Http\Controllers\Admin\TentangDeskripsiController::statParts((string) ($stat['value'] ?? ''));
+                $isNumericValue = $statParts['number'] !== null && ctype_digit((string) $statParts['number']);
+            @endphp
+            <div class="t-stat t-stat-{{ $si + 1 }}">
+                <p class="t-num">
+                    @if ($isNumericValue)
+                        <span class="t-count" data-target="{{ $statParts['number'] }}">{{ str_repeat('0', strlen((string) $statParts['number'])) }}</span>@if ($statParts['suffix'] !== '')<span class="t-plus">{{ $statParts['suffix'] }}</span>@endif
+                    @else
+                        <span class="t-count-static">{{ $statParts['plain'] }}</span>
+                    @endif
+                </p>
+                <p class="t-cap">{{ $stat['label'] ?? '' }}</p>
+            </div>
+        @endforeach
         <i class="t-stat-div t-stat-div-1" aria-hidden="true"></i>
         <i class="t-stat-div t-stat-div-2" aria-hidden="true"></i>
     </section>
 
     {{-- ================= MITRA KAMI ================= --}}
-    <section class="t-mitra" aria-labelledby="mitra-title">
+    @php
+        $mitraData = $tentangMitra ?? \App\Http\Controllers\Admin\TentangMitraController::publicData();
+        $mitraSection = $mitraData['section'];
+        $mitraItems = $mitraData['items'];
+        $mitraTitleHtml = \App\Http\Controllers\Admin\TentangMitraController::cleanHtml((string) ($mitraSection->title ?? ''));
+        $mitraSubtitle = trim((string) ($mitraSection->subtitle ?? ''));
+        $mitraNames = $mitraItems->pluck('name')->filter()->implode(', ');
+    @endphp
+    <section class="t-mitra" id="mitra" aria-labelledby="mitra-title">
         <p class="t-label t-mitra-label">MITRA KAMI</p>
-        <h2 class="t-h t-mitra-title" id="mitra-title"><span class="g">Kepercayaan</span> yang<br><span class="g">tumbuh</span> bersama</h2>
-        <p class="t-desc t-mitra-desc">Didukung kolaborasi dengan berbagai mitra dan provider, Medialys terus berupaya memberikan<br>layanan kesehatan yang terintegrasi untuk memenuhi kebutuhan masyarakat.</p>
-        <div class="t-marquee" role="img" aria-label="Mitra dan provider Medialys: {{ implode(', ', array_column($mitraLogos, 'name')) }}">
-            <div class="t-marquee-track">
-                @for ($set = 0; $set < 2; $set++)
-                    <div class="t-marquee-set" @if($set === 1) aria-hidden="true" @endif>
-                        @foreach ($mitraLogos as $logo)
-                            <img src="{{ asset('images/tentang/' . $logo['file']) }}" alt="" style="height: {{ $logo['h'] }}px" draggable="false" @if($set === 1) aria-hidden="true" @endif>
-                        @endforeach
-                    </div>
-                @endfor
+        <h2 class="t-h t-mitra-title" id="mitra-title">{!! $mitraTitleHtml !!}</h2>
+        @if ($mitraSubtitle !== '')
+            <p class="t-desc t-mitra-desc">{!! nl2br(e($mitraSubtitle)) !!}</p>
+        @endif
+        @if ($mitraItems->count())
+            <div class="t-marquee" role="img" aria-label="Mitra dan provider Medialys: {{ $mitraNames }}">
+                <div class="t-marquee-track">
+                    @for ($set = 0; $set < 2; $set++)
+                        <div class="t-marquee-set" @if ($set === 1) aria-hidden="true" @endif>
+                            @foreach ($mitraItems as $item)
+                                @php $logoUrl = \App\Http\Controllers\Admin\TentangMitraController::logoUrl($item->logo); @endphp
+                                @if ($logoUrl)
+                                    @if ($item->website)
+                                        <a href="{{ $item->website }}" target="_blank" rel="noopener">
+                                            <img src="{{ $logoUrl }}" alt="{{ $item->name }}" style="height: {{ $item->height ?: 46 }}px" draggable="false">
+                                        </a>
+                                    @else
+                                        <img src="{{ $logoUrl }}" alt="{{ $item->name }}" style="height: {{ $item->height ?: 46 }}px" draggable="false">
+                                    @endif
+                                @endif
+                            @endforeach
+                        </div>
+                    @endfor
+                </div>
             </div>
-        </div>
+        @endif
     </section>
 
     {{-- ================= VISI & MISI ================= --}}
-    <section class="t-visi" aria-labelledby="visi-title" data-reveal>
+    @php
+        $visiModel = $tentangVisiMisi ?? \App\Http\Controllers\Admin\TentangVisiMisiController::publishedSection();
+        $visiText = trim((string) ($visiModel->visi ?? ''));
+        $visiImages = [
+            1 => \App\Http\Controllers\Admin\TentangVisiMisiController::imageUrl($visiModel->image_1 ?: \App\Http\Controllers\Admin\TentangVisiMisiController::DEFAULTS['image_1']),
+            2 => \App\Http\Controllers\Admin\TentangVisiMisiController::imageUrl($visiModel->image_2 ?: \App\Http\Controllers\Admin\TentangVisiMisiController::DEFAULTS['image_2']),
+            3 => \App\Http\Controllers\Admin\TentangVisiMisiController::imageUrl($visiModel->image_3 ?: \App\Http\Controllers\Admin\TentangVisiMisiController::DEFAULTS['image_3']),
+        ];
+        $visiMisiItems = \App\Http\Controllers\Admin\TentangVisiMisiController::normalizeMisi(is_array($visiModel->misi) ? $visiModel->misi : []);
+    @endphp
+    <section class="t-visi" id="visi-misi" aria-labelledby="visi-title" data-reveal>
         <p class="t-label t-visi-label">VISI &amp; MISI KAMI</p>
-        <h2 class="t-visi-title" id="visi-title">Menjadi fasilitas kesehatan yang<br>memberikan solusi, mengedepankan mutu,<br>terintegrasi, dan&nbsp; terpercaya dalam<br>meningkatkan derajat kesehatan<br>masyarakat.</h2>
+        <h2 class="t-visi-title" id="visi-title">{!! nl2br(e($visiText)) !!}</h2>
         <div class="t-collage" aria-hidden="true">
-            <img class="t-photo t-photo-l" src="{{ asset('images/tentang/visi-1.webp') }}" alt="" width="192" height="304" loading="lazy">
-            <img class="t-photo t-photo-r" src="{{ asset('images/tentang/visi-3.webp') }}" alt="" width="192" height="304" loading="lazy">
-            <img class="t-photo t-photo-c" src="{{ asset('images/tentang/visi-2.webp') }}" alt="" width="208" height="310" loading="lazy">
+            <img class="t-photo t-photo-l" src="{{ $visiImages[1] }}" alt="" width="192" height="304" loading="lazy">
+            <img class="t-photo t-photo-c" src="{{ $visiImages[2] }}" alt="" width="208" height="310" loading="lazy">
+            <img class="t-photo t-photo-r" src="{{ $visiImages[3] }}" alt="" width="192" height="304" loading="lazy">
         </div>
         <div class="t-misi">
-            <div class="t-misi-item">
-                <span class="t-misi-no">01</span>
-                <p>Menyediakan layanan kesehatan yang<br>komprehensif dan tersebar di seluruh Indonesia.</p>
-            </div>
-            <div class="t-misi-item">
-                <span class="t-misi-no">02</span>
-                <p>Melakukan pengelolaan secara profesional,<br>efektif, efisien, dan inovatif.</p>
-            </div>
-            <div class="t-misi-item">
-                <span class="t-misi-no">03</span>
-                <p>Memberikan standar pelayanan yang prima<br>dengan mengedepankan unsur kemanusiaan.</p>
-            </div>
+            @foreach ($visiMisiItems as $i => $misi)
+                <div class="t-misi-item">
+                    <span class="t-misi-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    <p>{{ $misi }}</p>
+                </div>
+            @endforeach
         </div>
     </section>
 
     {{-- ================= FASILITAS KLINIK ================= --}}
-    <section class="t-fas" aria-labelledby="fas-title" data-reveal>
-        <p class="t-label t-fas-label">FASILITAS KLINIK</p>
-        <h2 class="t-h t-fas-title" id="fas-title">Didukung <span class="g">Fasilitas</span> untuk<br><span class="g">Layanan Kesehatan</span> Terpadu</h2>
-        <p class="t-desc t-fas-desc">Dari pemeriksaan hingga perawatan, fasilitas Medialys<br>hadir untuk menunjang kebutuhan kesehatan Anda.</p>
+    @php
+        $fasData = $tentangFasilitas ?? \App\Http\Controllers\Admin\TentangFasilitasController::publicData();
+        $fasSection = $fasData['section'];
+        $fasItems = collect($fasData['items'])->values();
+        $fasLabel = trim((string) ($fasSection->label ?? ''));
+        $fasTitleHtml = \App\Http\Controllers\Admin\TentangFasilitasController::cleanHtml((string) ($fasSection->title ?? ''));
+        $fasDesc = trim(str_replace(["\r\n", "\r"], "\n", (string) ($fasSection->description ?? '')));
+        $fasFirst = $fasItems->first();
+        $fasFirstUrl = $fasFirst ? \App\Http\Controllers\Admin\TentangFasilitasController::imageUrl($fasFirst->image) : null;
+        $fasFirstAlt = $fasFirst
+            ? (trim((string) ($fasFirst->alt ?? '')) !== '' ? trim((string) $fasFirst->alt) : 'Fasilitas ' . $fasFirst->name . ' Klinik Utama Medialys')
+            : '';
+    @endphp
+    <section class="t-fas" id="fasilitas" aria-labelledby="fas-title" data-reveal>
+        @if ($fasLabel !== '')
+            <p class="t-label t-fas-label">{{ $fasLabel }}</p>
+        @endif
+        <h2 class="t-h t-fas-title" id="fas-title">{!! $fasTitleHtml !!}</h2>
+        @if ($fasDesc !== '')
+            <p class="t-desc t-fas-desc">{!! nl2br(e($fasDesc)) !!}</p>
+        @endif
 
-        <div class="t-tabs" role="tablist" aria-label="Fasilitas Klinik Medialys" aria-orientation="vertical">
-            @php
-                $fasilitas = [
-                    ['no' => '01', 'title' => 'Ruang Pendaftaran', 'img' => 'fasilitas-1.webp', 'alt' => 'Ruang pendaftaran pasien Klinik Utama Medialys'],
-                    ['no' => '02', 'title' => 'Ruang Tunggu Lt 1', 'img' => 'fasilitas-2.webp', 'alt' => 'Ruang tunggu lantai 1 Klinik Utama Medialys'],
-                    ['no' => '03', 'title' => 'Ruang Tunggu Lt 3', 'img' => 'fasilitas-3.webp', 'alt' => 'Ruang tunggu lantai 3 Klinik Utama Medialys'],
-                    ['no' => '04', 'title' => 'Ruang Radiologi', 'img' => 'fasilitas-4.webp', 'alt' => 'Ruang radiologi Klinik Utama Medialys'],
-                    ['no' => '05', 'title' => 'Ruang Laboratorium', 'img' => 'fasilitas-5.webp', 'alt' => 'Ruang laboratorium Klinik Utama Medialys'],
-                    ['no' => '06', 'title' => 'Ruang HD', 'img' => 'fasilitas-6.webp', 'alt' => 'Ruang hemodialisa Klinik Utama Medialys'],
-                ];
-            @endphp
-            @foreach ($fasilitas as $i => $f)
-                <button class="t-tab{{ $i === 0 ? ' is-active' : '' }}" type="button" role="tab" id="t-tab-{{ $i + 1 }}"
-                        aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="t-fas-panel" tabindex="{{ $i === 0 ? '0' : '-1' }}"
-                        data-img="{{ asset('images/tentang/' . $f['img']) }}" data-alt="{{ $f['alt'] }}">
-                    <span class="t-tab-no">{{ $f['no'] }}</span><span class="t-tab-label">{{ $f['title'] }}</span>
-                </button>
-            @endforeach
-        </div>
+        @if ($fasItems->count())
+            <div class="t-tabs" role="tablist" aria-label="Fasilitas Klinik Medialys" aria-orientation="vertical">
+                @foreach ($fasItems as $i => $f)
+                    @php
+                        $fUrl = \App\Http\Controllers\Admin\TentangFasilitasController::imageUrl($f->image);
+                        $fAlt = trim((string) ($f->alt ?? '')) !== '' ? trim((string) $f->alt) : 'Fasilitas ' . $f->name . ' Klinik Utama Medialys';
+                    @endphp
+                    <button class="t-tab{{ $i === 0 ? ' is-active' : '' }}" type="button" role="tab" id="t-tab-{{ $i + 1 }}"
+                            aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="t-fas-panel" tabindex="{{ $i === 0 ? '0' : '-1' }}"
+                            data-img="{{ $fUrl }}" data-alt="{{ $fAlt }}">
+                        <span class="t-tab-no">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span><span class="t-tab-label">{{ $f->name }}</span>
+                    </button>
+                @endforeach
+            </div>
 
-        <figure class="t-fas-photo" id="t-fas-panel" role="tabpanel" aria-labelledby="t-tab-1">
-            <img class="t-fas-img is-on" src="{{ asset('images/tentang/fasilitas-1.webp') }}" alt="Ruang pendaftaran pasien Klinik Utama Medialys" width="657" height="499">
-            <img class="t-fas-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="657" height="499" aria-hidden="true">
-        </figure>
+            <figure class="t-fas-photo" id="t-fas-panel" role="tabpanel" aria-labelledby="t-tab-1">
+                <img class="t-fas-img is-on" src="{{ $fasFirstUrl }}" alt="{{ $fasFirstAlt }}" width="657" height="499">
+                <img class="t-fas-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="657" height="499" aria-hidden="true">
+            </figure>
+        @endif
     </section>
 
     {{-- ================= CABANG KLINIK ================= --}}
-    <section class="t-cabang" aria-labelledby="cabang-title" data-reveal>
+    @php
+        $cabangData = $tentangCabang ?? \App\Http\Controllers\Admin\TentangCabangController::publicData();
+        $cabangSection = $cabangData['section'];
+        $cabangItems = collect($cabangData['items'])->values();
+        $cabangTitleHtml = \App\Http\Controllers\Admin\TentangCabangController::cleanHtml((string) ($cabangSection->title ?? ''));
+        $cabangSubtitle = trim(str_replace(["\r\n", "\r"], "\n", (string) ($cabangSection->subtitle ?? '')));
+    @endphp
+    <section class="t-cabang" id="cabang-klinik" aria-labelledby="cabang-title" data-reveal>
         <p class="t-label t-cabang-label">CABANG KLINIK</p>
-        <h2 class="t-cabang-title" id="cabang-title">Lebih Dekat dengan<br>Layanan Kesehatan</h2>
-        <p class="t-cabang-desc">Jangkau layanan kesehatan Medilab melalui jaringan cabang kami yang<br>tersebar di berbagai lokasi untuk mendukung kebutuhan kesehatan Anda.</p>
-        <div class="t-branches">
-            <a class="t-branch" href="https://www.google.com/maps/search/?api=1&amp;query=Klinik+Utama+Medialys+Jl.+Letjen+Suprapto+No.504C+Jakarta+Pusat" target="_blank" rel="noopener">
-                <img src="{{ asset('images/tentang/cabang-1.webp') }}" alt="Gedung Klinik Utama Medialys" width="464" height="348" loading="lazy">
-                <h3>Klinik Utama Medialys</h3>
-                <span class="t-branch-link">Lihat Lokasi
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-                </span>
-            </a>
-            <a class="t-branch" href="https://www.google.com/maps/search/?api=1&amp;query=Rochester+Methodist+Hospital" target="_blank" rel="noopener">
-                <img src="{{ asset('images/tentang/cabang-2.webp') }}" alt="Gedung Rochester Methodist Hospital" width="464" height="348" loading="lazy">
-                <h3>Klinik Utama Medialys</h3>
-                <span class="t-branch-link">Lihat Lokasi
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-                </span>
-            </a>
-            <a class="t-branch" href="https://www.google.com/maps/search/?api=1&amp;query=Cambridge+Hospital" target="_blank" rel="noopener">
-                <img src="{{ asset('images/tentang/cabang-3.webp') }}" alt="Gedung Cambridge Hospital" width="464" height="348" loading="lazy">
-                <h3>Klinik Utama Medialys</h3>
-                <span class="t-branch-link">Lihat Lokasi
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-                </span>
-            </a>
-        </div>
+        <h2 class="t-cabang-title" id="cabang-title">{!! $cabangTitleHtml !!}</h2>
+        @if ($cabangSubtitle !== '')
+            <p class="t-cabang-desc">{!! nl2br(e($cabangSubtitle)) !!}</p>
+        @endif
+        @if ($cabangItems->count())
+            <div class="t-branches">
+                @foreach ($cabangItems as $b)
+                    @php
+                        $bUrl = \App\Http\Controllers\Admin\TentangCabangController::imageUrl($b->image);
+                        $bLink = trim((string) ($b->link ?? ''));
+                    @endphp
+                    <a class="t-branch" href="{{ $bLink !== '' ? $bLink : '#' }}" @if ($bLink !== '') target="_blank" rel="noopener" @else aria-disabled="true" @endif>
+                        <img src="{{ $bUrl }}" alt="Gedung {{ $b->name }}" width="464" height="348" loading="lazy">
+                        <h3>{{ $b->name }}</h3>
+                        <span class="t-branch-link">Lihat Lokasi
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
     </section>
 
     {{-- ================= SERTIFIKASI KLINIK ================= --}}
-    <section class="t-sertif" aria-labelledby="sertif-title" data-reveal>
+    @php
+        $sertData = $tentangSertifikat ?? \App\Http\Controllers\Admin\TentangSertifikatController::publicData();
+        $sertSection = $sertData['section'];
+        $sertItems = collect($sertData['items'])->values();
+        $sertTitleHtml = \App\Http\Controllers\Admin\TentangSertifikatController::cleanHtml((string) ($sertSection->title ?? ''));
+        $sertSubtitle = trim(str_replace(["\r\n", "\r"], "\n", (string) ($sertSection->subtitle ?? '')));
+    @endphp
+    <section class="t-sertif" id="sertifikat" aria-labelledby="sertif-title" data-reveal>
         <p class="t-label t-sertif-label">SERTIFIKASI KLINIK</p>
-        <h2 class="t-h t-sertif-title" id="sertif-title">Komitmen terhadap<br><span class="g">Standar Kualitas</span></h2>
-        <p class="t-desc t-sertif-desc">Sertifikasi dan pengakuan yang kami miliki menjadi<br>bagian dari komitmen Medilab dalam menjaga kualitas<br>layanan dan memenuhi standar yang berlaku.</p>
-
-        <figure class="t-cert t-cert-1" tabindex="0">
-            <img src="{{ asset('images/tentang/sertifikat-1.webp') }}" alt="Sertifikat ISO 9001:2015 Quality Management System — PT Prima Indo Medilab" width="390" height="550" loading="lazy">
-            <figcaption>Sertifikat ISO 9001:2015<br>Manajemen Mutu</figcaption>
-        </figure>
-        <figure class="t-cert t-cert-2" tabindex="0">
-            <img src="{{ asset('images/tentang/sertifikat-2.webp') }}" alt="Sertifikat Vaksin Internasional Kementerian Kesehatan Republik Indonesia" width="376" height="550" loading="lazy">
-            <figcaption>Sertifikat Vaksin<br>Internasional</figcaption>
-        </figure>
-        <figure class="t-cert t-cert-3" tabindex="0">
-            <img src="{{ asset('images/tentang/sertifikat-3.webp') }}" alt="Surat izin operasional klinik dari Kementerian Kesehatan Republik Indonesia" width="394" height="550" loading="lazy">
-            <figcaption>Izin Operasional Klinik<br>Kementerian Kesehatan RI</figcaption>
-        </figure>
+        <h2 class="t-h t-sertif-title" id="sertif-title">{!! $sertTitleHtml !!}</h2>
+        @if ($sertSubtitle !== '')
+            <p class="t-desc t-sertif-desc">{!! nl2br(e($sertSubtitle)) !!}</p>
+        @endif
+        @if ($sertItems->count())
+            <div class="t-certs">
+                @foreach ($sertItems as $c)
+                    @php $cUrl = \App\Http\Controllers\Admin\TentangSertifikatController::imageUrl($c->image); @endphp
+                    <figure class="t-cert" tabindex="0">
+                        <img src="{{ $cUrl }}" alt="{{ $c->name }}" width="390" height="480" loading="lazy">
+                        <figcaption>{{ $c->name }}</figcaption>
+                    </figure>
+                @endforeach
+            </div>
+        @endif
     </section>
 
     {{-- ================= CTA BANNER ================= --}}

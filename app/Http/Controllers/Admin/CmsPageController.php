@@ -8,11 +8,6 @@ use Illuminate\View\View;
 class CmsPageController extends Controller
 {
     public const BERANDA_PAGES = [
-        'tentang-kami' => [
-            'title' => 'Tentang Kami',
-            'subtitle' => 'Kelola profil perusahaan, visi & misi, fasilitas, dan mitra Medilab.',
-            'public' => '/tentang',
-        ],
         'layanan-kami' => [
             'title' => 'Layanan Kami',
             'subtitle' => 'Kelola daftar layanan kesehatan dan halaman detailnya.',
@@ -32,6 +27,39 @@ class CmsPageController extends Controller
             'title' => 'Artikel & Berita',
             'subtitle' => 'Kelola artikel, berita, dan konten inspirasi kesehatan Medilab.',
             'public' => '/artikel',
+        ],
+    ];
+
+    public const TENTANG_PAGES = [
+        'deskripsi-singkat' => [
+            'title' => 'Deskripsi Singkat',
+            'subtitle' => 'Deskripsi singkat yang menggambarkan Medilab.',
+            'public' => '/tentang',
+        ],
+        'mitra' => [
+            'title' => 'Mitra',
+            'subtitle' => 'Kelola daftar mitra dan provider yang bekerja sama dengan Medilab.',
+            'public' => '/tentang',
+        ],
+        'visi-misi' => [
+            'title' => 'Visi & Misi',
+            'subtitle' => 'Kelola visi dan misi perusahaan Medilab.',
+            'public' => '/tentang',
+        ],
+        'fasilitas' => [
+            'title' => 'Fasilitas',
+            'subtitle' => 'Kelola daftar fasilitas klinik Medilab.',
+            'public' => '/tentang#fasilitas',
+        ],
+        'cabang-klinik' => [
+            'title' => 'Cabang Klinik',
+            'subtitle' => 'Kelola daftar cabang klinik Medilab.',
+            'public' => '/tentang#cabang-klinik',
+        ],
+        'sertifikat' => [
+            'title' => 'Sertifikat',
+            'subtitle' => 'Kelola daftar sertifikat dan legalitas Medilab.',
+            'public' => '/tentang#sertifikat',
         ],
     ];
 
@@ -68,6 +96,20 @@ class CmsPageController extends Controller
             'subtitle' => $meta['subtitle'],
             'crumbParent' => 'Beranda',
             'crumbParentUrl' => route('admin.hero-banner'),
+            'publicUrl' => url($meta['public']),
+        ]);
+    }
+
+    public function tentangSection(string $section): View
+    {
+        $meta = self::TENTANG_PAGES[$section] ?? abort(404);
+
+        return view('admin.cms-page', [
+            'eyebrow' => 'TENTANG',
+            'title' => $meta['title'],
+            'subtitle' => $meta['subtitle'],
+            'crumbParent' => 'Tentang',
+            'crumbParentUrl' => route('admin.tentang.deskripsi'),
             'publicUrl' => url($meta['public']),
         ]);
     }

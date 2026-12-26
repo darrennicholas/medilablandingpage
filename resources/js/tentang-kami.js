@@ -45,7 +45,10 @@
         const img = box.querySelector('.about-upload-img');
         const plus = box.querySelector('.about-upload-plus');
         const cap = box.querySelector('.about-upload-cap');
+        const uploadBtn = box.querySelector('.about-upload-btn');
         if (!input) return;
+
+        if (uploadBtn) uploadBtn.addEventListener('click', () => input.click());
 
         input.addEventListener('change', () => {
             const file = input.files && input.files[0];
@@ -67,6 +70,7 @@
             if (img) { img.src = objectUrl; img.hidden = false; }
             if (plus) plus.hidden = true;
             if (cap) cap.textContent = `Gambar ${slot}`;
+            if (uploadBtn) uploadBtn.textContent = 'Ganti Gambar';
 
             if (editor) {
                 editor.querySelectorAll(`img.about-token[data-slot="${slot}"]`).forEach((tokenImg) => {

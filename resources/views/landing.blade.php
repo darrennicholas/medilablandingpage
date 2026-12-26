@@ -106,15 +106,31 @@
             </div>
         </section>
 
-        {{-- ================= TENTANG KAMI ================= --}}
+        {{-- ================= TENTANG KAMI / DESKRIPSI SINGKAT ================= --}}
         @php
-            $aboutModel = $about ?? new \App\Models\AboutSection(\App\Http\Controllers\Admin\TentangKamiController::DEFAULTS);
-            $aboutLabel = trim((string) ($aboutModel->subtitle ?? '')) ?: 'Tentang Kami';
-            $aboutTitleHtml = \App\Http\Controllers\Admin\TentangKamiController::renderTitle($aboutModel->title ?? '', $aboutModel);
+            $tentangModel = $tentangDeskripsi ?? \App\Http\Controllers\Admin\TentangDeskripsiController::defaultSection();
+            $tentangDescHtml = \App\Http\Controllers\Admin\TentangDeskripsiController::cleanHtml($tentangModel->description ?? '');
+            $tentangStats = \App\Http\Controllers\Admin\TentangDeskripsiController::resolvedStats(is_array($tentangModel->stats ?? null) ? $tentangModel->stats : []);
         @endphp
-        <section id="tentang" aria-labelledby="about-title">
-            <p class="label about-label">{{ $aboutLabel }}</p>
-            <h2 class="about-lines" id="about-title">{!! $aboutTitleHtml !!}</h2>
+        <section id="tentang" aria-labelledby="tentang-title">
+            @if ($tentangDescHtml !== '')
+                <h2 class="about-lines tentang-desc" id="tentang-title">{!! $tentangDescHtml !!}</h2>
+            @endif
+            <div class="tentang-stats" aria-label="Pencapaian Medilab">
+                @foreach ($tentangStats as $stat)
+                    @php $statParts = \App\Http\Controllers\Admin\TentangDeskripsiController::statParts((string) ($stat['value'] ?? '')); @endphp
+                    <article>
+                        <strong>
+                            @if ($statParts['number'] !== null)
+                                {{ $statParts['number'] }}@if ($statParts['suffix'] !== '')<span>{{ $statParts['suffix'] }}</span>@endif
+                            @else
+                                {{ $statParts['plain'] }}
+                            @endif
+                        </strong>
+                        <p>{{ $stat['label'] ?? '' }}</p>
+                    </article>
+                @endforeach
+            </div>
         </section>
 
         {{-- ================= LAYANAN KAMI ================= --}}
@@ -167,78 +183,203 @@
         </section>
 
         {{-- ================= TENAGA PROFESIONAL / DOKTER ================= --}}
+        @php
+            $dokterModel = $dokterKami ?? \App\Http\Controllers\Admin\DokterKamiController::defaultSection();
+            $dokterTitleHtml = \App\Http\Controllers\Admin\DokterKamiController::cleanHtml($dokterModel->title ?? '');
+            $dokterSubtitle = trim((string) ($dokterModel->subtitle ?? ''));
+            $dokterCards = \App\Http\Controllers\Admin\DokterKamiController::resolvedItems(is_array($dokterModel->items) ? $dokterModel->items : []);
+        @endphp
         <section id="dokter" aria-labelledby="dokter-title">
             <p class="label dokter-label">Tenaga Profesional Kami</p>
-            <h2 class="heading dokter-title" id="dokter-title">Kenali <span class="g">Dokter</span> yang Siap<br><span class="g">Mendampingi</span> Anda</h2>
-            <p class="dokter-desc">Temui tim dokter Medialys dari berbagai bidang spesialisasi yang siap membantu memenuhi kebutuhan konsultasi kesehatan Anda.</p>
+            <h2 class="heading dokter-title" id="dokter-title">{!! $dokterTitleHtml !!}</h2>
+            <p class="dokter-desc">{!! nl2br(e($dokterSubtitle)) !!}</p>
 
-            <div class="arrows dokter-arrows">
-                <button class="circ gray" type="button" aria-label="Dokter sebelumnya">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                </button>
-                <button class="circ green" type="button" aria-label="Dokter berikutnya">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </button>
-            </div>
+            @if (count($dokterCards))
+                <div class="arrows dokter-arrows">
+                    <button class="circ gray" type="button" data-doc-prev aria-label="Dokter sebelumnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    </button>
+                    <button class="circ green" type="button" data-doc-next aria-label="Dokter berikutnya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
 
-            <a class="doc doc-1" href="#dokter" aria-label="dr. Kristiyono â€” Dokter Umum &amp; ICV">
-                <img src="{{ asset('images/doctor-1.webp') }}" alt="dr. Kristiyono â€” Dokter Umum &amp; ICV" width="307" height="419" loading="lazy">
-            </a>
-            <a class="doc doc-2" href="#dokter" aria-label="dr. Ernest Sunito Anggrek, Sp.PD â€” Spesialis Penyakit Dalam">
-                <img src="{{ asset('images/doctor-2.webp') }}" alt="dr. Ernest Sunito Anggrek, Sp.PD â€” Spesialis Penyakit Dalam" width="307" height="419" loading="lazy">
-            </a>
-            <a class="doc doc-3" href="#dokter" aria-label="dr. Andrina Sophia, Sp.PD â€” Spesialis Penyakit Dalam">
-                <img src="{{ asset('images/doctor-3.webp') }}" alt="dr. Andrina Sophia, Sp.PD â€” Spesialis Penyakit Dalam" width="307" height="419" loading="lazy">
-            </a>
-            <a class="doc doc-4" href="#dokter" aria-label="dr. Komala Dewi, Sp, Rad. â€” Spesialis Radiologi">
-                <img src="{{ asset('images/doctor-4.webp') }}" alt="dr. Komala Dewi, Sp, Rad. â€” Spesialis Radiologi" width="307" height="419" loading="lazy">
-            </a>
+                <div class="doc-slides" data-doc-slides>
+                    @foreach (array_chunk($dokterCards, 4) as $slideIndex => $group)
+                        <div class="doc-slide{{ $slideIndex === 0 ? ' is-active' : '' }}" data-doc-slide>
+                            @foreach ($group as $j => $doctor)
+                                @if ($doctor['baked'])
+                                    <a class="doc doc-{{ $j + 1 }}" href="{{ $doctor['url'] }}" aria-label="{{ $doctor['name'] }} — {{ $doctor['spec'] }}">
+                                        <img src="{{ $doctor['image'] }}" alt="{{ $doctor['name'] }} — {{ $doctor['spec'] }}" width="307" height="419" loading="lazy">
+                                    </a>
+                                @else
+                                    <a class="doc doc-{{ $j + 1 }} doc-dynamic" href="{{ $doctor['url'] }}" aria-label="{{ $doctor['name'] }} — {{ $doctor['spec'] }}">
+                                        <img class="doc-photo" src="{{ $doctor['portrait'] }}" alt="{{ $doctor['name'] }}" loading="lazy">
+                                        <span class="doc-info">
+                                            <strong>{{ $doctor['name'] }}</strong>
+                                            <small>{{ $doctor['spec'] }}</small>
+                                        </span>
+                                        <span class="doc-go" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                                        </span>
+                                    </a>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         {{-- ================= PAKET PROMO ================= --}}
+        @php
+            $promoModel = $promoSection ?? new \App\Models\PromoSection(\App\Http\Controllers\Admin\PaketPromoController::DEFAULTS);
+            $promoTitleHtml = \App\Http\Controllers\Admin\PaketPromoController::cleanHtml($promoModel->title ?? '');
+            $promoSubtitle = trim((string) ($promoModel->subtitle ?? ''));
+            $promoItems = $promos ?? collect();
+        @endphp
         <section id="promo" aria-labelledby="promo-title">
             <p class="label promo-label">Paket Promo</p>
-            <h2 class="heading promo-title" id="promo-title"><span class="g">Promo Spesial</span> Paket Medical Check Up</h2>
-            <p class="promo-desc">Dapatkan penawaran menarik untuk berbagai pilihan paket pemeriksaan kesehatan dari Medilab.<br>Pilih paket MCU yang sesuai dengan kebutuhan Anda dan manfaatkan promo spesial yang tersedia.</p>
+            <h2 class="heading promo-title" id="promo-title">{!! $promoTitleHtml !!}</h2>
+            @if ($promoSubtitle !== '')
+                <p class="promo-desc">{!! nl2br(e($promoSubtitle)) !!}</p>
+            @endif
 
-            <a class="promo promo-1" href="https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20tanya%20detail%20Promo%20MCU%20Atlet" target="_blank" rel="noopener" aria-label="Promo MCU Atlet â€” Rp 1.775.000 (harga normal Rp 2.015.000). Tanya Detail Promo">
-                <img src="{{ asset('images/promo-1.webp') }}" alt="Promo MCU Atlet â€” Rp 1.775.000. Konsultasi dokter, Radiologi (Rontgen Thorax), EKG, Hematologi (darah lengkap), Panel Diabetes, Profil lemak, Ureum &amp; Creatinine, SGOT &amp; SGPT, Faeces, Elektrolit. Tanya Detail Promo." width="395" height="548" loading="lazy">
-            </a>
-            <a class="promo promo-2" href="https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20tanya%20detail%20Promo%20MCU%20Corporate" target="_blank" rel="noopener" aria-label="Promo MCU Corporate â€” Rp 475.000 (harga normal Rp 555.000). Tanya Detail Promo">
-                <img src="{{ asset('images/promo-2.webp') }}" alt="Promo MCU Corporate â€” Rp 475.000. Konsultasi dokter, Radiologi (Rontgen Thorax), Hematologi (darah lengkap), Urinalysis, Profil lemak (Cholesterol total), Fungsi Ginjal, Panel Diabetes (Glukosa Puasa). Tanya Detail Promo." width="395" height="548" loading="lazy">
-            </a>
-            <a class="promo promo-3" href="https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20tanya%20detail%20Promo%20MCU%20Perjalanan%20Haji" target="_blank" rel="noopener" aria-label="Promo MCU Perjalanan Haji â€” Rp 950.000 (harga normal Rp 1.095.000). Tanya Detail Promo">
-                <img src="{{ asset('images/promo-3.webp') }}" alt="Promo MCU Perjalanan Haji â€” Rp 950.000. Konsultasi dokter, EKG, Radiologi (Rontgen Thorax), Hematologi, Profil lemak (Triglycerides, Cholesterol Total, HDL-Cholesterol, LDL-Cholesterol), Urinalisis (urine lengkap), Panel Diabetes, Fungsi Hati, Fungsi Ginjal. Tanya Detail Promo." width="395" height="548" loading="lazy">
-            </a>
+            @if ($promoItems->count())
+                @if ($promoItems->count() > 3)
+                    <div class="arrows promo-arrows">
+                        <button class="circ gray" type="button" data-promo-prev aria-label="Paket promo sebelumnya">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                        </button>
+                        <button class="circ green" type="button" data-promo-next aria-label="Paket promo berikutnya">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
+                @endif
+
+                <div class="promo-slides" data-promo-slides>
+                    @foreach ($promoItems->chunk(3) as $slideIndex => $group)
+                        <div class="promo-slide{{ $slideIndex === 0 ? ' is-active' : '' }}" data-promo-slide>
+                            @foreach ($group as $cardIndex => $promo)
+                                @php
+                                    $promoTitle = trim((string) ($promo->title ?? '')) ?: 'Promo Medilab';
+                                    $promoImage = \App\Http\Controllers\Admin\PaketPromoController::imageUrl($promo->image);
+                                    $promoBaked = \App\Http\Controllers\Admin\PaketPromoController::isBaked((string) ($promo->image ?? ''));
+                                    $promoNormal = $promo->normal_price !== null ? \App\Http\Controllers\Admin\PaketPromoController::rupiah((int) $promo->normal_price) : null;
+                                    $promoPrice = $promo->promo_price !== null ? \App\Http\Controllers\Admin\PaketPromoController::rupiah((int) $promo->promo_price) : null;
+                                    $promoStart = $promo->start_date?->format('d/m/Y');
+                                    $promoEnd = $promo->end_date?->format('d/m/Y');
+                                    $promoDesc = trim((string) ($promo->description ?? ''));
+                                    $promoWa = \App\Http\Controllers\Admin\PaketPromoController::whatsappUrl($promoTitle);
+                                    $promoAria = $promoTitle . ($promoPrice ? ' — ' . $promoPrice : '') . ($promoNormal ? ' (harga normal ' . $promoNormal . ')' : '') . '. Tanya Detail Promo';
+                                    $promoAlt = $promoTitle . ($promoPrice ? ' — ' . $promoPrice : '') . ($promoDesc !== '' ? '. ' . $promoDesc : '') . '. Tanya Detail Promo.';
+                                @endphp
+                                @php
+                                    $promoDescLines = preg_split('/\r\n|\r|\n/', $promoDesc) ?: [];
+                                    $promoSubtitle = trim((string) array_shift($promoDescLines));
+                                    $promoChecklist = array_values(array_filter(array_map('trim', $promoDescLines), fn ($line) => $line !== ''));
+                                @endphp
+                                <a class="promo promo-{{ $cardIndex + 1 }} promo-dynamic{{ $promoBaked ? ' is-baked' : ' has-info' }}" href="{{ $promoWa }}" target="_blank" rel="noopener" aria-label="{{ $promoAria }}">
+                                    @if ($promoBaked)
+                                        <img src="{{ $promoImage }}" alt="{{ $promoAlt }}" width="395" height="548" loading="lazy">
+                                    @else
+                                        <span class="promo-card">
+                                            @if ($promoImage)
+                                                <img class="promo-card-photo" src="{{ $promoImage }}" alt="{{ $promoTitle }}" width="395" height="548" loading="lazy">
+                                            @endif
+                                            <span class="promo-card-top">
+                                                <strong class="promo-card-title">{{ $promoTitle }}</strong>
+                                                @if ($promoSubtitle !== '')
+                                                    <span class="promo-card-sub">{{ $promoSubtitle }}</span>
+                                                @endif
+                                                @if ($promoNormal || $promoPrice)
+                                                    <span class="promo-card-prices">
+                                                        @if ($promoNormal)
+                                                            <span class="promo-card-old"><small>Rp</small><s>{{ number_format((int) $promo->normal_price, 0, ',', '.') }}</s></span>
+                                                        @endif
+                                                        @if ($promoPrice)
+                                                            <span class="promo-card-new"><small>Rp</small><b>{{ number_format((int) $promo->promo_price, 0, ',', '.') }}</b></span>
+                                                        @endif
+                                                    </span>
+                                                @endif
+                                                @if (count($promoChecklist))
+                                                    <span class="promo-card-list">
+                                                        @foreach ($promoChecklist as $item)
+                                                            <span class="promo-card-item">
+                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg>
+                                                                <span>{{ $item }}</span>
+                                                            </span>
+                                                        @endforeach
+                                                    </span>
+                                                @endif
+                                            </span>
+                                            @if ($promo->location || $promoStart || $promoEnd)
+                                                <span class="promo-card-meta">
+                                                    @if ($promo->location)
+                                                        <span>{{ $promo->location }}</span>
+                                                    @endif
+                                                    @if ($promoStart || $promoEnd)
+                                                        <span>{{ $promoStart ?: '—' }} — {{ $promoEnd ?: '—' }}</span>
+                                                    @endif
+                                                </span>
+                                            @endif
+                                            <span class="promo-card-btn">
+                                                <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3.2c-7.06 0-12.8 5.73-12.8 12.78 0 2.25.59 4.45 1.71 6.39L3.2 28.8l6.6-1.73a12.8 12.8 0 0 0 6.24 1.6h.01c7.05 0 12.79-5.73 12.79-12.78 0-3.42-1.33-6.63-3.75-9.05a12.7 12.7 0 0 0-9.05-3.64Zm0 23.04h-.01a10.63 10.63 0 0 1-5.42-1.49l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.63 10.63 0 0 1-1.63-5.67c0-5.88 4.78-10.66 10.66-10.66 2.85 0 5.52 1.11 7.53 3.13a10.57 10.57 0 0 1 3.12 7.54c0 5.88-4.78 10.65-10.66 10.65Zm5.84-7.98c-.32-.16-1.9-.94-2.19-1.04-.29-.11-.51-.16-.72.16-.21.32-.83 1.04-1.02 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.58-1.59-.95-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.74-.99-2.38-.26-.62-.53-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.67 0 1.57 1.15 3.09 1.31 3.3.16.21 2.26 3.45 5.48 4.84.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.29-.21-.61-.37Z"/></svg>
+                                                <span>Tanya Detail Promo</span>
+                                            </span>
+                                        </span>
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         {{-- ================= BERITA & ARTIKEL ================= --}}
+        @php
+            $artikelModel = $artikelKami ?? \App\Http\Controllers\Admin\ArtikelBeritaController::defaultSection();
+            $artikelTitleHtml = \App\Http\Controllers\Admin\ArtikelBeritaController::cleanHtml($artikelModel->title ?? '');
+            $artikelSubtitle = trim((string) ($artikelModel->subtitle ?? ''));
+            $artikelCards = \App\Http\Controllers\Admin\ArtikelBeritaController::resolvedItems(is_array($artikelModel->items) ? $artikelModel->items : []);
+        @endphp
         <section id="artikel" aria-labelledby="artikel-title">
             <p class="label artikel-label">Berita &amp; Artikel</p>
-            <h2 class="heading artikel-title" id="artikel-title">Jangan Lewatkan<br><span class="g">Berita Terbaru</span> Kami!</h2>
-            <p class="artikel-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit,<br>sed do eiusmod tempor incididunt</p>
+            <h2 class="heading artikel-title" id="artikel-title">{!! $artikelTitleHtml !!}</h2>
+            @if ($artikelSubtitle !== '')
+                <p class="artikel-desc">{!! nl2br(e($artikelSubtitle)) !!}</p>
+            @endif
 
-            <a class="art art-1" href="#artikel" aria-label="Artikel: PT Interskala Sehat Sejahtera dan STIKes Panti Rapih jalin kerja sama Beasiswa Perawat 2026">
-                <img src="{{ asset('images/article-1.webp') }}" alt="Penandatanganan perjanjian kerja sama Beasiswa Perawat 2026" width="395" height="241" loading="lazy">
-            </a>
-            <a class="art art-2" href="#artikel" aria-label="Artikel: PT Interskala Sehat Sejahtera dan STIKes Panti Rapih jalin kerja sama Beasiswa Perawat 2026">
-                <img src="{{ asset('images/article-2.webp') }}" alt="Penandatanganan perjanjian kerja sama Beasiswa Perawat 2026" width="395" height="241" loading="lazy">
-            </a>
-            <a class="art art-3" href="#artikel" aria-label="Artikel: PT Interskala Sehat Sejahtera dan STIKes Panti Rapih jalin kerja sama Beasiswa Perawat 2026">
-                <img src="{{ asset('images/article-3.webp') }}" alt="Penandatanganan perjanjian kerja sama Beasiswa Perawat 2026" width="395" height="241" loading="lazy">
-            </a>
+            @if (count($artikelCards))
+                @if (count($artikelCards) > 3)
+                    <div class="arrows artikel-arrows">
+                        <button class="circ gray" type="button" data-art-prev aria-label="Artikel dan berita sebelumnya">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                        </button>
+                        <button class="circ green" type="button" data-art-next aria-label="Artikel dan berita berikutnya">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
+                @endif
 
-            <p class="art-date art-date-1">24 Juni 2026</p>
-            <h3 class="art-title art-title-1">PT Interskala Sehat Sejahtera dan STIKes Panti<br>Rapih jalin kerja sama Beasiswa Perawat 2026</h3>
-            <a class="art-link art-link-1" href="#artikel">Baca Selengkapnya <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-
-            <p class="art-date art-date-2">24 Juni 2026</p>
-            <h3 class="art-title art-title-2">PT Interskala Sehat Sejahtera dan STIKes Panti<br>Rapih jalin kerja sama Beasiswa Perawat 2026</h3>
-            <a class="art-link art-link-2" href="#artikel">Baca Selengkapnya <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-
-            <p class="art-date art-date-3">24 Juni 2026</p>
-            <h3 class="art-title art-title-3">PT Interskala Sehat Sejahtera dan STIKes Panti<br>Rapih jalin kerja sama Beasiswa Perawat 2026</h3>
-            <a class="art-link art-link-3" href="#artikel">Baca Selengkapnya <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <div class="art-slides" data-art-slides>
+                    @foreach (array_chunk($artikelCards, 3) as $slideIndex => $group)
+                        <div class="art-slide{{ $slideIndex === 0 ? ' is-active' : '' }}" data-art-slide>
+                            @foreach ($group as $artIndex => $card)
+                                @php $n = $artIndex + 1; @endphp
+                                <a class="art art-{{ $n }}" href="{{ $card['url'] }}" aria-label="{{ $card['category'] }}: {{ $card['title'] }}">
+                                    <img src="{{ $card['image'] }}" alt="{{ $card['alt'] }}" width="395" height="241" loading="lazy">
+                                    <span class="art-tag">{{ $card['category'] }}</span>
+                                </a>
+                                <p class="art-date art-date-{{ $n }}">{{ $card['date'] }}</p>
+                                <h3 class="art-title art-title-{{ $n }}">{{ $card['title'] }}</h3>
+                                <a class="art-link art-link-{{ $n }}" href="{{ $card['url'] }}">Baca Selengkapnya <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         {{-- ================= CTA BANNER ================= --}}

@@ -158,8 +158,8 @@ class HeroBannerController extends Controller
         return redirect()
             ->route('admin.hero-banner')
             ->with('success', $intent === 'publish'
-                ? 'Hero banner berhasil dipublikasikan.'
-                : 'Hero banner berhasil disimpan sebagai draft.');
+                ? 'Hero Banner tersimpan & dipublikasikan ke website utama.'
+                : 'Hero Banner tersimpan sebagai draft di admin panel. Perubahan belum ditampilkan di landing page.');
     }
 
     public static function cleanHtml(?string $html): string

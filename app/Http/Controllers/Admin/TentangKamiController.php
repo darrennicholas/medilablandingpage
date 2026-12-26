@@ -96,8 +96,8 @@ class TentangKamiController extends Controller
         return redirect()
             ->route('admin.tentang-kami')
             ->with('success', $intent === 'publish'
-                ? 'Tentang Kami berhasil dipublikasikan.'
-                : 'Tentang Kami berhasil disimpan sebagai draft.');
+                ? 'Tentang Kami tersimpan & dipublikasikan ke website utama.'
+                : 'Tentang Kami tersimpan sebagai draft di admin panel. Perubahan belum ditampilkan di landing page.');
     }
 
     public static function imageUrl(?string $path): ?string

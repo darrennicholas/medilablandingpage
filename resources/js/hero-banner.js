@@ -131,8 +131,17 @@
     }
 
     if (removeBtn) {
-        removeBtn.addEventListener('click', (e) => {
+        removeBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
+            const confirmed = typeof window.admConfirm === 'function'
+                ? await window.admConfirm({
+                    title: 'Hapus gambar hero banner?',
+                    text: 'Gambar akan dihapus dari form. Perubahan tersimpan setelah klik Draft atau Publish.',
+                    confirmText: 'Ya, hapus',
+                    cancelText: 'Batal',
+                })
+                : window.confirm('Hapus gambar hero banner ini?');
+            if (!confirmed) return;
             if (fileInput) fileInput.value = '';
             if (objectUrl) {
                 URL.revokeObjectURL(objectUrl);
@@ -143,6 +152,9 @@
             showImageError('');
             setDropzoneFilled(false);
             updatePreview();
+            if (typeof window.admAlert === 'function') {
+                window.admAlert({ icon: 'success', title: 'Berhasil', text: 'Gambar hero banner berhasil dihapus.' });
+            }
         });
     }
 
@@ -196,10 +208,22 @@
         row.querySelectorAll('input').forEach((input) => input.addEventListener('input', updatePreview));
         const remove = row.querySelector('.hb-remove-row');
         if (remove) {
-            remove.addEventListener('click', () => {
+            remove.addEventListener('click', async () => {
+                const confirmed = typeof window.admConfirm === 'function'
+                    ? await window.admConfirm({
+                        title: 'Hapus tombol aksi?',
+                        text: 'Tombol aksi ini akan dihapus dari daftar. Perubahan tersimpan setelah klik Draft atau Publish.',
+                        confirmText: 'Ya, hapus',
+                        cancelText: 'Batal',
+                    })
+                    : window.confirm('Hapus tombol aksi ini?');
+                if (!confirmed) return;
                 row.remove();
                 refreshActionsEmpty();
                 updatePreview();
+                if (typeof window.admAlert === 'function') {
+                    window.admAlert({ icon: 'success', title: 'Berhasil', text: 'Tombol aksi berhasil dihapus.' });
+                }
             });
         }
     };

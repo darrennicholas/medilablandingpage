@@ -111,8 +111,8 @@ class LayananKamiController extends Controller
         return redirect()
             ->route('admin.layanan-kami')
             ->with('success', $intent === 'publish'
-                ? 'Layanan Kami berhasil dipublikasikan.'
-                : 'Layanan Kami berhasil disimpan sebagai draft.');
+                ? 'Layanan Kami tersimpan & dipublikasikan ke website utama.'
+                : 'Layanan Kami tersimpan sebagai draft di admin panel. Perubahan belum ditampilkan di landing page.');
     }
 
     public static function normalizeItems(array $items): array
