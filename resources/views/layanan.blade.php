@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
     <script>document.documentElement.classList.add('js');</script>
-    @vite(['resources/css/app.css', 'resources/css/layanan.css', 'resources/js/layanan.js'])
+    @vite(['resources/css/app.css', 'resources/css/layanan.css', 'resources/js/layanan.js', 'resources/css/dropdown.css', 'resources/js/dropdown.js'])
 </head>
 <body class="layanan-body">
 @php
@@ -18,7 +18,8 @@
     $heroSection = $layananHero ?? \App\Http\Controllers\Admin\LayananHeroController::publicSection();
     $heroTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($heroSection->title ?? \App\Http\Controllers\Admin\LayananHeroController::DEFAULTS['title']));
     $heroSubtitle = trim(str_replace(["
-", ""], "
+", "
+"], "
 ", (string) ($heroSection->subtitle ?? \App\Http\Controllers\Admin\LayananHeroController::DEFAULTS['subtitle'])));
     $heroImageUrl = \App\Http\Controllers\Admin\LayananHeroController::imageUrl($heroSection->image ?: 'images/layanan/hero.webp') ?: asset('images/layanan/hero.webp');
     $heroPlainTitle = trim(strip_tags($heroTitleHtml));

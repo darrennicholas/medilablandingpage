@@ -15,6 +15,7 @@ class HubungiContactSection extends Model
         'emails',
         'phones',
         'socials',
+        'social_logos',
         'cta_image',
         'cta_url',
         'status',
@@ -28,6 +29,7 @@ class HubungiContactSection extends Model
             'emails' => 'array',
             'phones' => 'array',
             'socials' => 'array',
+            'social_logos' => 'array',
             'published_at' => 'datetime',
         ];
     }

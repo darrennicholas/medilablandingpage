@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\HubungiContactSection;
 use App\Models\HubungiHeroSection;
+use App\Models\HubungiQuestionSection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -23,6 +24,11 @@ class HubungiCmsController extends Controller
         'button_url' => self::WA_SCHEDULE,
     ];
 
+    public const QUESTION_DEFAULTS = [
+        'heading' => 'Mari Terhubung<br>dengan Medilab',
+        'subtitle' => "Sampaikan pertanyaan, kebutuhan, atau peluang kerja sama\nAnda melalui formulir berikut. Kami akan segera\nmenghubungi Anda.",
+    ];
+
     public const SOCIAL_KEYS = ['instagram', 'youtube', 'tiktok', 'facebook'];
 
     public static function contactDefaults(): array
@@ -33,13 +39,11 @@ class HubungiCmsController extends Controller
             'clinics' => [
                 [
                     'name' => 'Klinik Utama Medialys Cempaka',
-                    'address' => '504D, Jl. Letjen Suprapto No.504C, Cemp. Putih Bar., Kec. Johar Baru, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10530',
-                    'hours' => "Senin - Jum'at: 08.00 - 16.00 WIB\nSabtu: 08.00 - 18.00 WIB\nMinggu & Hari Libur Nasional: Tutup",
+                    'detail' => "504D, Jl. Letjen Suprapto No.504C, Cemp. Putih Bar., Kec. Johar Baru, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10530\nSenin - Jum'at: 08.00 - 16.00 WIB\nSabtu: 08.00 - 18.00 WIB\nMinggu & Hari Libur Nasional: Tutup",
                 ],
                 [
                     'name' => 'Klinik Utama Medialys Lampung',
-                    'address' => '504D, Jl. Letjen Suprapto No.504C, Cemp. Putih Bar., Kec. Johar Baru, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10530',
-                    'hours' => "Senin - Jum'at: 08.00 - 16.00 WIB\nSabtu: 08.00 - 18.00 WIB\nMinggu & Hari Libur Nasional: Tutup",
+                    'detail' => "504D, Jl. Letjen Suprapto No.504C, Cemp. Putih Bar., Kec. Johar Baru, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10530\nSenin - Jum'at: 08.00 - 16.00 WIB\nSabtu: 08.00 - 18.00 WIB\nMinggu & Hari Libur Nasional: Tutup",
                 ],
             ],
             'emails' => ['sales1@medilab.co.id', 'salesmanager@medilab.co.id'],
@@ -72,6 +76,14 @@ class HubungiCmsController extends Controller
         ]);
     }
 
+    public static function defaultQuestion(): HubungiQuestionSection
+    {
+        return new HubungiQuestionSection(self::QUESTION_DEFAULTS + [
+            'status' => 'publish',
+            'published_at' => now(),
+        ]);
+    }
+
     public static function latestHero(): ?HubungiHeroSection
     {
         return HubungiHeroSection::query()->orderByDesc('id')->first();
@@ -80,6 +92,11 @@ class HubungiCmsController extends Controller
     public static function latestContact(): ?HubungiContactSection
     {
         return HubungiContactSection::query()->orderByDesc('id')->first();
+    }
+
+    public static function latestQuestion(): ?HubungiQuestionSection
+    {
+        return HubungiQuestionSection::query()->orderByDesc('id')->first();
     }
 
     public static function publicHero(): HubungiHeroSection
@@ -104,6 +121,17 @@ class HubungiCmsController extends Controller
         return $section ?? self::defaultContact();
     }
 
+    public static function publicQuestion(): HubungiQuestionSection
+    {
+        $section = HubungiQuestionSection::query()
+            ->where('status', 'publish')
+            ->whereNotNull('published_at')
+            ->orderByDesc('published_at')
+            ->first();
+
+        return $section ?? self::defaultQuestion();
+    }
+
     public static function isCustomImage(?string $path): bool
     {
         $path = trim((string) $path);
@@ -123,6 +151,18 @@ class HubungiCmsController extends Controller
             : asset('uploads/hubungi/' . basename($path));
     }
 
+    public static function socialLogoUrl(?string $path): ?string
+    {
+        $path = trim((string) $path);
+        if ($path === '') {
+            return null;
+        }
+
+        return str_starts_with($path, 'images/')
+            ? asset($path)
+            : asset('uploads/hubungi/' . basename($path));
+    }
+
     public static function normalizeClinics($rows): array
     {
         $out = [];
@@ -131,12 +171,19 @@ class HubungiCmsController extends Controller
                 continue;
             }
             $name = trim((string) ($row['name'] ?? ''));
-            $address = trim((string) ($row['address'] ?? ''));
-            $hours = trim((string) ($row['hours'] ?? ''));
-            if ($name === '' && $address === '' && $hours === '') {
+            $detail = trim((string) ($row['detail'] ?? ''));
+            if ($detail === '') {
+                $legacy = array_filter([
+                    trim((string) ($row['address'] ?? '')),
+                    trim((string) ($row['hours'] ?? '')),
+                ], fn ($line) => $line !== '');
+                $detail = implode("\n", $legacy);
+            }
+            $detail = trim(str_replace(["\r\n", "\r"], "\n", $detail));
+            if ($name === '' && $detail === '') {
                 continue;
             }
-            $out[] = ['name' => $name, 'address' => $address, 'hours' => $hours];
+            $out[] = ['name' => $name, 'detail' => $detail];
         }
 
         return $out;
@@ -160,6 +207,30 @@ class HubungiCmsController extends Controller
         return $out;
     }
 
+    /** Turunkan link dari nomor: nomor seluler/WA -> wa.me, nomor lain -> tel:. */
+    public static function phoneUrlFromLabel(string $label): string
+    {
+        $label = trim($label);
+        if ($label === '') {
+            return '';
+        }
+        $first = trim((string) (preg_split('/[,;\/]/', $label)[0] ?? $label));
+        $compact = preg_replace('/[\s\-().]+/', '', $first) ?? '';
+        $digits = preg_replace('/\D+/', '', $first) ?? '';
+        if ($digits === '') {
+            return '';
+        }
+        if (preg_match('/^(?:\+?62|0)8/', $compact)) {
+            if (str_starts_with($digits, '0')) {
+                $digits = '62' . substr($digits, 1);
+            }
+
+            return 'https://wa.me/' . $digits;
+        }
+
+        return 'tel:' . $digits;
+    }
+
     public static function normalizePhones($rows): array
     {
         $out = [];
@@ -172,10 +243,47 @@ class HubungiCmsController extends Controller
             if ($label === '' && $url === '') {
                 continue;
             }
-            $out[] = ['label' => $label, 'url' => self::safeUrl($url)];
+            $resolved = $url !== '' ? self::safeUrl($url) : self::phoneUrlFromLabel($label);
+            $out[] = ['label' => $label, 'url' => $resolved];
         }
 
         return $out;
+    }
+
+    public static function socialRowsFromMap($socials, $logos = []): array
+    {
+        $socials = self::normalizeSocials($socials);
+        $logos = is_array($logos) ? $logos : [];
+        $rows = [];
+        foreach (self::SOCIAL_KEYS as $key) {
+            if ($socials[$key] !== '') {
+                $rows[] = [
+                    'platform' => $key,
+                    'url' => $socials[$key],
+                    'logo' => trim((string) ($logos[$key] ?? '')),
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    public static function socialsFromRows($rows): array
+    {
+        $map = array_fill_keys(self::SOCIAL_KEYS, '');
+        foreach ((is_array($rows) ? $rows : []) as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $platform = trim((string) ($row['platform'] ?? ''));
+            $url = trim((string) ($row['url'] ?? ''));
+            if ($platform === '' || $url === '' || ! in_array($platform, self::SOCIAL_KEYS, true)) {
+                continue;
+            }
+            $map[$platform] = self::safeUrl($url);
+        }
+
+        return self::normalizeSocials($map);
     }
 
     public static function normalizeSocials($value): array
@@ -308,50 +416,144 @@ class HubungiCmsController extends Controller
                 : 'Hero Banner tersimpan sebagai draft di admin panel. Perubahan belum ditampilkan di landing page.');
     }
 
+    public function editQuestion(): View
+    {
+        $section = self::latestQuestion() ?? self::defaultQuestion();
+        $defaults = self::QUESTION_DEFAULTS;
+
+        return view('admin.hubungi.pertanyaan', [
+            'section' => $section,
+            'headingValue' => self::cleanHtml((string) old('heading', $section->heading ?? $defaults['heading'])),
+            'subtitleVal' => (string) old('subtitle', $section->subtitle ?? $defaults['subtitle']),
+        ]);
+    }
+
+    public function saveQuestion(Request $request): RedirectResponse
+    {
+        $intent = $request->input('intent') === 'publish' ? 'publish' : 'draft';
+
+        $request->validate([
+            'heading' => ['nullable', 'string', 'max:5000'],
+            'subtitle' => ['nullable', 'string', 'max:1000'],
+            'intent' => ['nullable', 'in:draft,publish'],
+        ], [
+            'heading.max' => 'Judul maksimal 5000 karakter.',
+            'subtitle.max' => 'Subjudul maksimal 1000 karakter.',
+        ]);
+
+        $section = self::latestQuestion() ?? new HubungiQuestionSection();
+        $section->heading = self::cleanHtml((string) $request->input('heading', ''));
+        $section->subtitle = trim(str_replace(["\r\n", "\r"], "\n", (string) $request->input('subtitle', '')));
+        $section->status = $intent;
+        $section->published_at = $intent === 'publish' ? now() : null;
+        $section->save();
+
+        return redirect()
+            ->route('admin.hubungi.question')
+            ->with('success', $intent === 'publish'
+                ? 'Kirim Pertanyaan tersimpan & dipublikasikan ke website utama.'
+                : 'Kirim Pertanyaan tersimpan sebagai draft di admin panel. Perubahan belum ditampilkan di landing page.');
+    }
+
     public function editContact(): View
     {
         $section = self::latestContact() ?? self::defaultContact();
         $defaults = self::contactDefaults();
 
+        $clinics = self::normalizeClinics(old('clinics', is_array($section->clinics) ? $section->clinics : $defaults['clinics']));
+        $phones = self::normalizePhones(old('phones', is_array($section->phones) ? $section->phones : $defaults['phones']));
+        $emails = self::parseEmails(old('emails', is_array($section->emails) ? $section->emails : $defaults['emails']));
+        $socialsValue = self::normalizeSocials(old('socials', is_array($section->socials) ? $section->socials : $defaults['socials']));
+        $socialLogos = is_array($section->social_logos) ? $section->social_logos : [];
+        $oldSocialRows = old('socials_rows');
+        if (is_array($oldSocialRows)) {
+            $socialRows = [];
+            foreach ($oldSocialRows as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $platform = trim((string) ($row['platform'] ?? ''));
+                if (! in_array($platform, self::SOCIAL_KEYS, true)) {
+                    continue;
+                }
+                $socialRows[] = [
+                    'platform' => $platform,
+                    'url' => trim((string) ($row['url'] ?? '')),
+                    'logo' => trim((string) ($socialLogos[$platform] ?? '')),
+                ];
+            }
+        } else {
+            $socialRows = self::socialRowsFromMap($socialsValue, $socialLogos);
+            if (count($socialRows) === 0) {
+                $socialRows = self::socialRowsFromMap($defaults['socials'], []);
+            }
+        }
+        $socialLogoUrls = [];
+        foreach ($socialLogos as $platform => $logoFile) {
+            $url = self::socialLogoUrl((string) $logoFile);
+            if ($url) {
+                $socialLogoUrls[$platform] = $url;
+            }
+        }
+
         return view('admin.hubungi.kontak', [
             'section' => $section,
             'headingValue' => self::cleanHtml((string) old('heading', $section->heading ?? $defaults['heading'])),
             'descriptionVal' => (string) old('description', $section->description ?? $defaults['description']),
-            'clinicRows' => self::normalizeClinics(old('clinics', is_array($section->clinics) ? $section->clinics : $defaults['clinics'])),
-            'phoneRows' => self::normalizePhones(old('phones', is_array($section->phones) ? $section->phones : $defaults['phones'])),
-            'emailsText' => (string) old('emails', implode("\n", is_array($section->emails) ? $section->emails : $defaults['emails'])),
-            'socialsValue' => self::normalizeSocials(old('socials', is_array($section->socials) ? $section->socials : $defaults['socials'])),
+            'clinicRows' => $clinics,
+            'phoneRows' => $phones,
+            'emailRows' => $emails,
+            'socialsValue' => $socialsValue,
+            'socialLogos' => $socialLogoUrls,
+            'socialRows' => $socialRows,
         ]);
     }
 
     public function saveContact(Request $request): RedirectResponse
     {
         $intent = $request->input('intent') === 'publish' ? 'publish' : 'draft';
+        $emailsInput = $request->input('emails');
 
-        $request->validate([
+        $rules = [
             'heading' => ['nullable', 'string', 'max:5000'],
             'description' => ['nullable', 'string', 'max:1000'],
             'clinics' => ['nullable', 'array'],
             'clinics.*.name' => ['nullable', 'string', 'max:160'],
+            'clinics.*.detail' => ['nullable', 'string', 'max:1000'],
             'clinics.*.address' => ['nullable', 'string', 'max:500'],
             'clinics.*.hours' => ['nullable', 'string', 'max:300'],
-            'emails' => ['nullable', 'string', 'max:1000'],
+            'emails' => is_array($emailsInput) ? ['nullable', 'array'] : ['nullable', 'string', 'max:2000'],
             'phones' => ['nullable', 'array'],
             'phones.*.label' => ['nullable', 'string', 'max:120'],
             'phones.*.url' => ['nullable', 'string', 'max:255'],
             'socials' => ['nullable', 'array'],
             'socials.*' => ['nullable', 'string', 'max:255'],
+            'socials_rows' => ['nullable', 'array'],
+            'socials_rows.*.platform' => ['nullable', 'string', 'max:30'],
+            'socials_rows.*.url' => ['nullable', 'string', 'max:255'],
+            'socials_rows.*.keep_logo' => ['nullable', 'string', 'max:1'],
+            'social_logos' => ['nullable', 'array'],
+            'social_logos.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'intent' => ['nullable', 'in:draft,publish'],
-        ], [
+        ];
+        if (is_array($emailsInput)) {
+            $rules['emails.*'] = ['nullable', 'string', 'max:190'];
+        }
+
+        $request->validate($rules, [
             'heading.max' => 'Judul maksimal 5000 karakter.',
-            'description.max' => 'Deskripsi maksimal 1000 karakter.',
-            'clinics.*.name.max' => 'Nama klinik maksimal 160 karakter.',
-            'clinics.*.address.max' => 'Alamat maksimal 500 karakter.',
-            'clinics.*.hours.max' => 'Jam operasional maksimal 300 karakter.',
-            'emails.max' => 'Daftar email maksimal 1000 karakter.',
-            'phones.*.label.max' => 'Label kontak maksimal 120 karakter.',
+            'description.max' => 'Subjudul maksimal 1000 karakter.',
+            'clinics.*.name.max' => 'Nama lokasi maksimal 160 karakter.',
+            'clinics.*.detail.max' => 'Keterangan lokasi maksimal 1000 karakter.',
+            'emails.max' => 'Daftar email maksimal 2000 karakter.',
+            'emails.*.max' => 'Alamat email maksimal 190 karakter.',
+            'phones.*.label.max' => 'Nomor telepon maksimal 120 karakter.',
             'phones.*.url.max' => 'Link kontak maksimal 255 karakter.',
             'socials.*.max' => 'Link social media maksimal 255 karakter.',
+            'socials_rows.*.url.max' => 'Link social media maksimal 255 karakter.',
+            'social_logos.*.mimes' => 'Logo social media harus berformat JPG, PNG, atau WEBP.',
+            'social_logos.*.max' => 'Ukuran logo social media maksimal 5 MB.',
+            'social_logos.*.uploaded' => 'Gagal mengunggah logo social media. Pastikan ukuran maksimal 5 MB.',
         ]);
 
         $section = self::latestContact() ?? new HubungiContactSection();
@@ -361,7 +563,54 @@ class HubungiCmsController extends Controller
         $section->clinics = self::normalizeClinics($request->input('clinics', []));
         $section->emails = self::parseEmails($request->input('emails', ''));
         $section->phones = self::normalizePhones($request->input('phones', []));
-        $section->socials = self::normalizeSocials($request->input('socials', []));
+
+        $oldLogos = is_array($section->social_logos) ? $section->social_logos : [];
+        if ($request->has('socials_rows')) {
+            $socialMap = array_fill_keys(self::SOCIAL_KEYS, '');
+            $newLogos = [];
+            $rows = $request->input('socials_rows', []);
+            foreach ((is_array($rows) ? $rows : []) as $i => $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $platform = trim((string) ($row['platform'] ?? ''));
+                $url = trim((string) ($row['url'] ?? ''));
+                if ($platform === '' || $url === '' || ! in_array($platform, self::SOCIAL_KEYS, true)) {
+                    continue;
+                }
+                $socialMap[$platform] = self::safeUrl($url);
+                $keepLogo = (string) ($row['keep_logo'] ?? '1') !== '0';
+                $file = $request->file('social_logos.' . $i);
+                if ($file) {
+                    $dir = public_path('uploads/hubungi');
+                    File::ensureDirectoryExists($dir);
+                    $name = 'hubungi-social-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . strtolower($file->getClientOriginalExtension());
+                    $file->move($dir, $name);
+                    $newLogos[$platform] = $name;
+                } elseif ($keepLogo && ! empty($oldLogos[$platform])) {
+                    $newLogos[$platform] = (string) $oldLogos[$platform];
+                }
+            }
+            $section->socials = self::normalizeSocials($socialMap);
+            $section->social_logos = $newLogos;
+        } else {
+            $section->socials = self::normalizeSocials($request->input('socials', []));
+            $section->social_logos = [];
+            $newLogos = [];
+        }
+
+        $dir = public_path('uploads/hubungi');
+        foreach ($oldLogos as $logoFile) {
+            $logoFile = (string) $logoFile;
+            if ($logoFile === '' || str_starts_with($logoFile, 'images/') || in_array($logoFile, array_values($newLogos), true)) {
+                continue;
+            }
+            $path = $dir . DIRECTORY_SEPARATOR . basename($logoFile);
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
+
         $section->status = $intent;
         $section->published_at = $intent === 'publish' ? now() : null;
         $section->save();

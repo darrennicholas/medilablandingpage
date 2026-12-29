@@ -12,7 +12,7 @@
     $activeHubungiSub = match (true) {
         request()->routeIs('admin.hubungi.hero') => 'hero',
         request()->routeIs('admin.hubungi.kontak') => 'kontak',
-        request()->routeIs('admin.messages') => 'pertanyaan',
+        request()->routeIs('admin.hubungi.question', 'admin.hubungi.question.save', 'admin.messages') => 'pertanyaan',
         default => null,
     };
     $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*');
@@ -172,7 +172,7 @@
                 <div class="side-sub" id="sideHubungiMenu" aria-label="Submenu Hubungi Kami" @if (! $isHubungiPage) hidden @endif>
                     <a class="side-sub-link{{ $activeHubungiSub === 'hero' ? ' is-active' : '' }}" href="{{ route('admin.hubungi.hero') }}" @if ($activeHubungiSub === 'hero') aria-current="page" @endif>Hero Banner</a>
                     <a class="side-sub-link{{ $activeHubungiSub === 'kontak' ? ' is-active' : '' }}" href="{{ route('admin.hubungi.kontak') }}" @if ($activeHubungiSub === 'kontak') aria-current="page" @endif>Informasi Kontak</a>
-                    <a class="side-sub-link{{ $activeHubungiSub === 'pertanyaan' ? ' is-active' : '' }}" href="{{ route('admin.messages') }}" @if ($activeHubungiSub === 'pertanyaan') aria-current="page" @endif>Kirim Pertanyaan</a>
+                    <a class="side-sub-link{{ $activeHubungiSub === 'pertanyaan' ? ' is-active' : '' }}" href="{{ route('admin.hubungi.question') }}" @if ($activeHubungiSub === 'pertanyaan') aria-current="page" @endif>Kirim Pertanyaan</a>
                 </div>
             </div>
 

@@ -29,6 +29,7 @@ class ContactController extends Controller
             'sent' => session('sent', false),
             'hubungiHero' => HubungiCmsController::publicHero(),
             'hubungiContact' => HubungiCmsController::publicContact(),
+            'hubungiQuestion' => HubungiCmsController::publicQuestion(),
         ]);
     }
 

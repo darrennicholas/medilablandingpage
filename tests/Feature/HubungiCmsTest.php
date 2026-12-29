@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\HubungiContactSection;
 use App\Models\HubungiHeroSection;
+use App\Models\HubungiQuestionSection;
 use App\Models\User;
 use Database\Seeders\HubungiSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -133,6 +134,233 @@ class HubungiCmsTest extends TestCase
             ->assertOk()
             ->assertSee('hbn c-cta is-custom-bg', false)
             ->assertSee('hbn-gradient', false);
+    }
+
+    public function test_cms_informasi_kontak_layout_baru_dan_sync_ke_landing(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->get('/admin/hubungi-kami/informasi-kontak')
+            ->assertOk()
+            ->assertSee('Judul')
+            ->assertSee('Subjudul')
+            ->assertSee('Lokasi')
+            ->assertSee('Tambah Lokasi')
+            ->assertSee('Tambah Email')
+            ->assertSee('Pusat Informasi')
+            ->assertSee('Tambah Nomor Telepon')
+            ->assertSee('Sosial Media')
+            ->assertSee('Tambah Sosial Media')
+            ->assertSee('hkPreviewCanvas', false)
+            ->assertSee('Klinik Utama Medialys Cempaka');
+
+        $this->post('/admin/hubungi-kami/informasi-kontak', [
+            'heading' => 'Hubungi <span class="g">Medilab</span><br>Tim Siap Membantu',
+            'description' => 'Subjudul kontak baru dari CMS.',
+            'clinics' => [
+                ['name' => 'Klinik Alpha', 'detail' => "Jl. Alpha No. 1
+Senin - Jumat: 08.00 - 16.00 WIB"],
+                ['name' => 'Klinik Beta', 'detail' => "Jl. Beta No. 2
+Setiap Hari: 09.00 - 18.00 WIB"],
+            ],
+            'emails' => ['alpha@medilab.co.id', 'beta@medilab.co.id'],
+            'phones' => [
+                ['label' => '0812 3456 7890'],
+                ['label' => '(021) 555 1234'],
+            ],
+            'socials_rows' => [
+                ['platform' => 'instagram', 'url' => 'instagram.com/alpha'],
+                ['platform' => 'tiktok', 'url' => 'https://tiktok.com/@alpha'],
+                ['platform' => 'youtube', 'url' => ''],
+            ],
+            'intent' => 'publish',
+        ])->assertRedirect(route('admin.hubungi.kontak'));
+
+        $section = HubungiContactSection::query()->latest('id')->first();
+        $this->assertSame('publish', $section->status);
+        $this->assertSame('Klinik Alpha', $section->clinics[0]['name']);
+        $this->assertStringContainsString("Jl. Alpha No. 1
+Senin - Jumat", $section->clinics[0]['detail']);
+        $this->assertSame(['alpha@medilab.co.id', 'beta@medilab.co.id'], $section->emails);
+        $this->assertSame('https://wa.me/6281234567890', $section->phones[0]['url']);
+        $this->assertSame('tel:0215551234', $section->phones[1]['url']);
+        $this->assertSame('https://instagram.com/alpha', $section->socials['instagram']);
+        $this->assertSame('https://tiktok.com/@alpha', $section->socials['tiktok']);
+        $this->assertSame('', $section->socials['youtube']);
+
+        $this->get('/hubungi-kami')
+            ->assertOk()
+            ->assertSee('Hubungi')
+            ->assertSee('Tim Siap Membantu')
+            ->assertSee('Subjudul kontak baru dari CMS.')
+            ->assertSee('Klinik Alpha')
+            ->assertSee('Jl. Alpha No. 1')
+            ->assertSee('Klinik Beta')
+            ->assertSee('alpha@medilab.co.id')
+            ->assertSee('beta@medilab.co.id')
+            ->assertSee('0812 3456 7890')
+            ->assertSee('https://wa.me/6281234567890')
+            ->assertSee('(021) 555 1234')
+            ->assertSee('tel:0215551234')
+            ->assertSee('https://instagram.com/alpha')
+            ->assertSee('https://tiktok.com/@alpha')
+            ->assertDontSee('aria-label="Youtube"', false);
+
+        $this->get('/admin/hubungi-kami/informasi-kontak')
+            ->assertOk()
+            ->assertSee('Subjudul kontak baru dari CMS.')
+            ->assertSee('Klinik Alpha')
+            ->assertSee('0812 3456 7890');
+
+        $this->post('/admin/hubungi-kami/informasi-kontak', [
+            'heading' => 'Judul Draft Kontak',
+            'description' => 'Subjudul draft.',
+            'clinics' => [['name' => 'Klinik Draft', 'detail' => 'Jl. Draft']],
+            'emails' => ['draft@medilab.co.id'],
+            'phones' => [['label' => '0899 0000 1111']],
+            'socials_rows' => [['platform' => 'facebook', 'url' => 'https://facebook.com/draft']],
+            'intent' => 'draft',
+        ])->assertRedirect(route('admin.hubungi.kontak'));
+
+        $this->get('/hubungi-kami')
+            ->assertOk()
+            ->assertDontSee('Judul Draft Kontak')
+            ->assertDontSee('Klinik Draft')
+            ->assertDontSee('draft@medilab.co.id')
+            ->assertSee('Klinik Utama Medialys Cempaka');
+
+        $this->get('/admin/hubungi-kami/informasi-kontak')
+            ->assertOk()
+            ->assertSee('Judul Draft Kontak')
+            ->assertSee('Klinik Draft');
+    }
+
+    public function test_upload_logo_social_media_tersimpan_dan_tampil_di_landing(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $logo = UploadedFile::fake()->image('logo-instagram.png', 240, 240);
+
+        $this->post('/admin/hubungi-kami/informasi-kontak', [
+            'heading' => 'Kontak Sosial Media',
+            'description' => 'Subjudul sosial media.',
+            'clinics' => [],
+            'emails' => [],
+            'phones' => [],
+            'socials_rows' => [
+                ['platform' => 'instagram', 'url' => 'https://instagram.com/custom', 'keep_logo' => '0'],
+                ['platform' => 'tiktok', 'url' => 'https://tiktok.com/@custom', 'keep_logo' => '0'],
+            ],
+            'social_logos' => [$logo],
+            'intent' => 'publish',
+        ])->assertRedirect(route('admin.hubungi.kontak'));
+
+        $section = HubungiContactSection::query()->latest('id')->first();
+        $logoFile = $section->social_logos['instagram'] ?? '';
+        $this->assertStringStartsWith('hubungi-social-', $logoFile);
+        $this->assertArrayNotHasKey('tiktok', $section->social_logos);
+        $uploaded = public_path('uploads/hubungi/' . $logoFile);
+        $this->assertFileExists($uploaded);
+        $this->beforeApplicationDestroyed(function () use ($uploaded) {
+            @unlink($uploaded);
+        });
+
+        $this->get('/hubungi-kami')
+            ->assertOk()
+            ->assertSee('https://instagram.com/custom')
+            ->assertSee('Logo Instagram')
+            ->assertSee('uploads/hubungi/' . $logoFile, false)
+            ->assertSee('https://tiktok.com/@custom')
+            ->assertSee('class="has-logo"', false);
+
+        $this->get('/admin/hubungi-kami/informasi-kontak')
+            ->assertOk()
+            ->assertSee('Ganti Logo')
+            ->assertSee('Hapus Logo')
+            ->assertSee('uploads/hubungi/' . $logoFile, false);
+
+        $this->post('/admin/hubungi-kami/informasi-kontak', [
+            'heading' => 'Kontak Sosial Media',
+            'description' => 'Subjudul sosial media.',
+            'clinics' => [],
+            'emails' => [],
+            'phones' => [],
+            'socials_rows' => [
+                ['platform' => 'instagram', 'url' => 'https://instagram.com/custom', 'keep_logo' => '0'],
+            ],
+            'intent' => 'publish',
+        ])->assertRedirect(route('admin.hubungi.kontak'));
+
+        $section->refresh();
+        $this->assertSame([], $section->social_logos);
+        $this->assertFileDoesNotExist($uploaded);
+        $this->get('/hubungi-kami')
+            ->assertOk()
+            ->assertDontSee('uploads/hubungi/' . $logoFile, false);
+    }
+
+    public function test_cms_kirim_pertanyaan_layout_dan_sync_ke_landing(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->get('/admin/hubungi-kami/kirim-pertanyaan')
+            ->assertOk()
+            ->assertSee('Kirim Pertanyaan')
+            ->assertSee('Judul')
+            ->assertSee('Subjudul')
+            ->assertSee('Preview')
+            ->assertSee('hqPreviewCanvas', false)
+            ->assertSee('Mari Terhubung')
+            ->assertSee('Sampaikan pertanyaan')
+            ->assertSee('Rendy')
+            ->assertSee('rendy27@gmail.com')
+            ->assertSee('Kirim');
+
+        $this->post('/admin/hubungi-kami/kirim-pertanyaan', [
+            'heading' => 'Tanya <span class="g">Medilab</span><br>Sekarang',
+            'subtitle' => "Baris satu subjudul
+Baris dua subjudul",
+            'intent' => 'publish',
+        ])->assertRedirect(route('admin.hubungi.question'));
+
+        $section = HubungiQuestionSection::query()->latest('id')->first();
+        $this->assertSame('publish', $section->status);
+        $this->assertSame('Tanya <span class="g">Medilab</span><br>Sekarang', $section->heading);
+        $this->assertSame("Baris satu subjudul
+Baris dua subjudul", $section->subtitle);
+
+        $this->get('/hubungi-kami')
+            ->assertOk()
+            ->assertSee('Tanya')
+            ->assertSee('Medilab')
+            ->assertSee('Sekarang')
+            ->assertSee('Baris satu subjudul')
+            ->assertSee('Baris dua subjudul');
+
+        $this->get('/admin/hubungi-kami/kirim-pertanyaan')
+            ->assertOk()
+            ->assertSee('Baris satu subjudul')
+            ->assertSee('Sekarang');
+
+        $this->post('/admin/hubungi-kami/kirim-pertanyaan', [
+            'heading' => 'Judul Draft Tanya',
+            'subtitle' => 'Subjudul Draft Tanya',
+            'intent' => 'draft',
+        ])->assertRedirect(route('admin.hubungi.question'));
+
+        $this->get('/hubungi-kami')
+            ->assertOk()
+            ->assertDontSee('Judul Draft Tanya')
+            ->assertDontSee('Subjudul Draft Tanya')
+            ->assertSee('Mari Terhubung');
+
+        $this->get('/admin/hubungi-kami/kirim-pertanyaan')
+            ->assertOk()
+            ->assertSee('Judul Draft Tanya')
+            ->assertSee('Subjudul Draft Tanya');
     }
 
     public function test_simpan_informasi_kontak_tampil_di_landing_page(): void

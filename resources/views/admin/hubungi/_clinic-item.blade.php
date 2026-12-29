@@ -1,22 +1,18 @@
-<div class="lc-repeat-item" data-hk-clinic>
-    <div class="lc-repeat-head">
-        <span class="lc-repeat-title">Klinik <b data-hk-num>{{ $i + 1 }}</b></span>
-        <button type="button" class="lc-trash" data-hk-remove aria-label="Hapus klinik" title="Hapus">
+<div class="hk-card" data-hk-clinic>
+    <div class="hk-card-head">
+        <span class="hk-card-title">Lokasi <b data-hk-num>{{ $i + 1 }}</b></span>
+        <button type="button" class="hk-remove" data-hk-remove aria-label="Hapus lokasi" title="Hapus">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.8 7l.9 12.2h8.6L17.2 7M10 11v4.5M14 11v4.5"/></svg>
         </button>
     </div>
-    <div class="hk-grid">
-        <label class="hb-field hk-span">
-            <span>Nama Klinik</span>
-            <input type="text" name="clinics[{{ $i }}][name]" value="{{ $row['name'] ?? '' }}" placeholder="Masukkan nama klinik" maxlength="160">
+    <div class="hk-stack">
+        <label class="hk-field">
+            <span>Nama Lokasi</span>
+            <input type="text" name="clinics[{{ $i }}][name]" value="{{ $row['name'] ?? '' }}" placeholder="Masukkan lokasi klinik" maxlength="160">
         </label>
-        <label class="hb-field">
-            <span>Alamat</span>
-            <textarea class="hb-textarea lc-textarea-sm" name="clinics[{{ $i }}][address]" rows="3" placeholder="Masukkan alamat klinik" maxlength="500">{{ $row['address'] ?? '' }}</textarea>
-        </label>
-        <label class="hb-field">
-            <span>Jam Operasional</span>
-            <textarea class="hb-textarea lc-textarea-sm" name="clinics[{{ $i }}][hours]" rows="3" placeholder="Masukkan jam operasional" maxlength="300">{{ $row['hours'] ?? '' }}</textarea>
+        <label class="hk-field">
+            <span>Keterangan lokasi</span>
+            <textarea name="clinics[{{ $i }}][detail]" rows="2" placeholder="Masukkan alamat dan jam operasional klinik" maxlength="1000">{{ $row['detail'] ?? '' }}</textarea>
         </label>
     </div>
 </div>

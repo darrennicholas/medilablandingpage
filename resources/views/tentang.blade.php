@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
     <script>document.documentElement.classList.add('js');</script>
-    @vite(['resources/css/app.css', 'resources/css/tentang.css', 'resources/js/tentang.js'])
+    @vite(['resources/css/app.css', 'resources/css/tentang.css', 'resources/js/tentang.js', 'resources/css/dropdown.css', 'resources/js/dropdown.js'])
 </head>
 <body class="tentang-body">
 @php

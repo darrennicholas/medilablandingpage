@@ -235,6 +235,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/hubungi-kami/hero-banner', [HubungiCmsController::class, 'saveHero'])->name('hubungi.hero.save');
         Route::get('/hubungi-kami/informasi-kontak', [HubungiCmsController::class, 'editContact'])->name('hubungi.kontak');
         Route::post('/hubungi-kami/informasi-kontak', [HubungiCmsController::class, 'saveContact'])->name('hubungi.kontak.save');
+        Route::get('/hubungi-kami/kirim-pertanyaan', [HubungiCmsController::class, 'editQuestion'])->name('hubungi.question');
+        Route::post('/hubungi-kami/kirim-pertanyaan', [HubungiCmsController::class, 'saveQuestion'])->name('hubungi.question.save');
 
         Route::get('/{module}', [CmsPageController::class, 'module'])
             ->whereIn('module', array_keys(CmsPageController::MODULES))
