@@ -1,3 +1,5 @@
+@import "./hubungi-banner.css";
+
 /* ============================================================
    HALAMAN HUBUNGI KAMI — kanvas 1920 x 2742 (mengikuti desain Figma)
    ============================================================ */
@@ -482,46 +484,13 @@ body.c-modal-open {
 }
 
 /* ============ CTA BANNER ============ */
+/* Bentuk, teks, dan tombol banner memakai resources/css/hubungi-banner.css (.hbn). */
 .c-cta {
     position: absolute;
     left: 120px;
     top: 1296px;
     width: 1680px;
     height: 712px;
-    border-radius: 32px;
-    overflow: hidden;
-}
-
-.c-cta > img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.c-cta:hover > img {
-    transform: scale(1.025);
-}
-
-.t-cta-btn {
-    position: absolute;
-    left: 714px;
-    top: 577px;
-    width: 227px;
-    height: 46px;
-    border-radius: 23px;
-    transition: background 0.25s ease, transform 0.25s ease;
-}
-
-.t-cta-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
-    transform: scale(1.03);
-}
-
-.t-cta-btn:focus-visible {
-    outline: 3px solid #ffffff;
-    outline-offset: 4px;
 }
 
 /* ============ FOOTER (sama dengan halaman Tentang) ============ */

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DokterCmsController;
 use App\Http\Controllers\Admin\DokterHeroController;
 use App\Http\Controllers\Admin\DokterKamiController;
 use App\Http\Controllers\Admin\HeroBannerController;
+use App\Http\Controllers\Admin\HubungiCmsController;
 use App\Http\Controllers\Admin\LayananCmsController;
 use App\Http\Controllers\Admin\LayananHeroController;
 use App\Http\Controllers\Admin\LayananKamiController;
@@ -229,6 +230,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dokter/{dokter}/edit', [DokterCmsController::class, 'edit'])->name('dokter.edit');
         Route::post('/dokter/{dokter}', [DokterCmsController::class, 'update'])->name('dokter.update');
         Route::delete('/dokter/{dokter}', [DokterCmsController::class, 'destroy'])->name('dokter.destroy');
+
+        Route::get('/hubungi-kami/hero-banner', [HubungiCmsController::class, 'editHero'])->name('hubungi.hero');
+        Route::post('/hubungi-kami/hero-banner', [HubungiCmsController::class, 'saveHero'])->name('hubungi.hero.save');
+        Route::get('/hubungi-kami/informasi-kontak', [HubungiCmsController::class, 'editContact'])->name('hubungi.kontak');
+        Route::post('/hubungi-kami/informasi-kontak', [HubungiCmsController::class, 'saveContact'])->name('hubungi.kontak.save');
 
         Route::get('/{module}', [CmsPageController::class, 'module'])
             ->whereIn('module', array_keys(CmsPageController::MODULES))

@@ -134,7 +134,7 @@
     });
 
     // Toggle submenu Beranda & Tentang di sidebar CMS.
-    [['sideBerandaToggle', 'sideBerandaMenu'], ['sideTentangToggle', 'sideTentangMenu'], ['sideLayananToggle', 'sideLayananMenu'], ['sideDokterToggle', 'sideDokterMenu']].forEach(([toggleId, menuId]) => {
+    [['sideBerandaToggle', 'sideBerandaMenu'], ['sideTentangToggle', 'sideTentangMenu'], ['sideLayananToggle', 'sideLayananMenu'], ['sideDokterToggle', 'sideDokterMenu'], ['sideHubungiToggle', 'sideHubungiMenu']].forEach(([toggleId, menuId]) => {
         const toggle = document.getElementById(toggleId);
         const menu = document.getElementById(menuId);
         if (!toggle || !menu) return;

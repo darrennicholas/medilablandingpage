@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\HubungiCmsController;
 use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,8 @@ class ContactController extends Controller
         return view('hubungi', [
             'layananOptions' => self::LAYANAN,
             'sent' => session('sent', false),
+            'hubungiHero' => HubungiCmsController::publicHero(),
+            'hubungiContact' => HubungiCmsController::publicContact(),
         ]);
     }
 

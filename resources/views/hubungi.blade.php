@@ -15,7 +15,24 @@
 <body class="hubungi-body">
 @php
     $sent = $sent ?? session('sent', false);
-    $waSchedule = 'https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20membuat%20janji%20konsultasi';
+    $hubungiHero = $hubungiHero ?? \App\Http\Controllers\Admin\HubungiCmsController::defaultHero();
+    $hubungiContact = $hubungiContact ?? \App\Http\Controllers\Admin\HubungiCmsController::defaultContact();
+    $cmsDefaults = \App\Http\Controllers\Admin\HubungiCmsController::contactDefaults();
+    $heroDefaults = \App\Http\Controllers\Admin\HubungiCmsController::HERO_DEFAULTS;
+    $heroImagePath = $hubungiHero->image ?: $heroDefaults['image'];
+    $heroHasCustomImage = \App\Http\Controllers\Admin\HubungiCmsController::isCustomImage($heroImagePath);
+    $heroImageUrl = \App\Http\Controllers\Admin\HubungiCmsController::imageUrl($heroImagePath);
+    $heroTitle = \App\Http\Controllers\Admin\HubungiCmsController::plain((string) ($hubungiHero->title ?? '')) ?: $heroDefaults['title'];
+    $heroPhone = \App\Http\Controllers\Admin\HubungiCmsController::plain((string) ($hubungiHero->phone ?? ''));
+    $heroSubtitle = \App\Http\Controllers\Admin\HubungiCmsController::plain((string) ($hubungiHero->subtitle ?? ''));
+    $heroButtonLabel = \App\Http\Controllers\Admin\HubungiCmsController::plain((string) ($hubungiHero->button_label ?? ''));
+    $heroButtonUrl = \App\Http\Controllers\Admin\HubungiCmsController::safeUrl((string) ($hubungiHero->button_url ?? '')) ?: $heroDefaults['button_url'];
+    $contactHeadingHtml = \App\Http\Controllers\Admin\HubungiCmsController::cleanHtml((string) ($hubungiContact->heading ?? $cmsDefaults['heading']));
+    $contactDescription = trim((string) ($hubungiContact->description ?? $cmsDefaults['description']));
+    $clinics = \App\Http\Controllers\Admin\HubungiCmsController::normalizeClinics(is_array($hubungiContact->clinics) ? $hubungiContact->clinics : $cmsDefaults['clinics']);
+    $emails = is_array($hubungiContact->emails) ? array_values($hubungiContact->emails) : $cmsDefaults['emails'];
+    $phones = \App\Http\Controllers\Admin\HubungiCmsController::normalizePhones(is_array($hubungiContact->phones) ? $hubungiContact->phones : $cmsDefaults['phones']);
+    $socials = \App\Http\Controllers\Admin\HubungiCmsController::normalizeSocials(is_array($hubungiContact->socials) ? $hubungiContact->socials : $cmsDefaults['socials']);
 @endphp
 
 <div class="cpage" id="hubungi-page">
@@ -29,51 +46,57 @@
     {{-- ================= INFORMASI KONTAK ================= --}}
     <section class="c-info" aria-labelledby="c-info-title">
         <p class="c-label">INFORMASI KONTAK</p>
-        <h2 class="c-info-title" id="c-info-title">Mari diskusikan<br><span class="g">kebutuhan</span> layanan<br><span class="g">kesehatan</span> Anda<br>bersama <span class="g">tim Medilab.</span></h2>
-        <p class="c-info-desc">Mari diskusikan kebutuhan layanan kesehatan Anda bersama tim Medilab. Kami terbuka untuk berbagi peluang kolaborasi dan kemitraan.</p>
+        <h2 class="c-info-title" id="c-info-title">{!! $contactHeadingHtml !!}</h2>
+        <p class="c-info-desc">{{ $contactDescription }}</p>
 
         <div class="c-info-grid">
             <div class="c-clinics">
                 <h3>Lokasi Klinik</h3>
-                <div class="c-clinic">
-                    <strong>Klinik Utama Medialys Cempaka</strong>
-                    <p>504D, Jl. Letjen Suprapto No.504C, Cemp. Putih Bar., Kec. Johar Baru, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10530</p>
-                    <p>Senin - Jum'at: 08.00 - 16.00 WIB<br>Sabtu: 08.00 - 18.00 WIB<br>Minggu &amp; Hari Libur Nasional: Tutup</p>
-                </div>
-                <div class="c-clinic">
-                    <strong>Klinik Utama Medialys Lampung</strong>
-                    <p>504D, Jl. Letjen Suprapto No.504C, Cemp. Putih Bar., Kec. Johar Baru, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10530</p>
-                    <p>Senin - Jum'at: 08.00 - 16.00 WIB<br>Sabtu: 08.00 - 18.00 WIB<br>Minggu &amp; Hari Libur Nasional: Tutup</p>
-                </div>
+                @foreach ($clinics as $clinic)
+                    <div class="c-clinic">
+                        <strong>{{ $clinic['name'] }}</strong>
+                        <p>{{ $clinic['address'] }}</p>
+                        <p>{!! nl2br(e($clinic['hours'])) !!}</p>
+                    </div>
+                @endforeach
             </div>
 
             <div class="c-col2">
                 <h3>Email</h3>
                 <div class="c-lines">
-                    <a href="mailto:sales1@medilab.co.id">sales1@medilab.co.id</a>
-                    <a href="mailto:salesmanager@medilab.co.id">salesmanager@medilab.co.id</a>
+                    @foreach ($emails as $email)
+                        <a href="mailto:{{ $email }}">{{ $email }}</a>
+                    @endforeach
                 </div>
 
                 <h3>Pusat Informasi</h3>
                 <div class="c-lines">
-                    <a href="tel:0214249758">(021) 4249 758, 4205 680</a>
-                    <a href="https://wa.me/6281110529402" target="_blank" rel="noopener">(+62) 811 1052 9402</a>
+                    @foreach ($phones as $phone)
+                        <a href="{{ $phone['url'] }}">{{ $phone['label'] }}</a>
+                    @endforeach
                 </div>
 
                 <h3>Social Media</h3>
                 <div class="c-socials">
-                    <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
-                    </a>
-                    <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>
-                    </a>
-                    <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-1.59-2.4V9.9a5.9 5.9 0 1 0 4.16 5.64V8.87a7.35 7.35 0 0 0 4.3 1.38V7.16a4.3 4.3 0 0 1-2.72-1.34z"/></svg>
-                    </a>
-                    <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.3-.04-1.3-.13-2.45-.13-2.4 0-4.05 1.47-4.05 4.17V9.9H7.5V13h2.7v8h3.3z"/></svg>
-                    </a>
+                    @foreach ($socials as $platform => $url)
+                        @continue($url === '')
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($platform) }}">
+                            @switch($platform)
+                                @case('instagram')
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
+                                    @break
+                                @case('youtube')
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>
+                                    @break
+                                @case('tiktok')
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-1.59-2.4V9.9a5.9 5.9 0 1 0 4.16 5.64V8.87a7.35 7.35 0 0 0 4.3 1.38V7.16a4.3 4.3 0 0 1-2.72-1.34z"/></svg>
+                                    @break
+                                @case('facebook')
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.3-.04-1.3-.13-2.45-.13-2.4 0-4.05 1.47-4.05 4.17V9.9H7.5V13h2.7v8h3.3z"/></svg>
+                                    @break
+                            @endswitch
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -138,9 +161,18 @@
     </section>
 
     {{-- ================= CTA BANNER ================= --}}
-    <section class="t-cta c-cta" aria-label="Peduli kesehatan Anda — +62 888 1778 9981">
-        <img src="{{ asset('images/cta.webp') }}" alt="Peduli kesehatan Anda. +62 888 1778 9981 atau Buat Janji Konsultasi. Atur Jadwal Konsultasi." width="1684" height="719" loading="lazy">
-        <a class="t-cta-btn" href="{{ $waSchedule }}" target="_blank" rel="noopener" aria-label="Atur Jadwal Konsultasi"></a>
+    <section class="hbn c-cta{{ $heroHasCustomImage ? ' is-custom-bg' : '' }}" aria-label="{{ $heroTitle }}{{ $heroPhone !== '' ? ' — ' . $heroPhone : '' }}">
+        <img class="hbn-bg" src="{{ $heroImageUrl }}" alt="" width="1680" height="712" loading="lazy">
+        <span class="hbn-gradient" aria-hidden="true"></span>
+        @if ($heroTitle !== '')<p class="hbn-title">{{ $heroTitle }}</p>@endif
+        @if ($heroPhone !== '')<p class="hbn-phone">{{ $heroPhone }}</p>@endif
+        @if ($heroSubtitle !== '')<p class="hbn-sub">{{ $heroSubtitle }}</p>@endif
+        @if ($heroButtonLabel !== '')
+            <a class="hbn-btn" href="{{ $heroButtonUrl }}" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 1.9a8 8 0 1 1-4.06 14.9l-.3-.18-3.05.88.86-2.98-.2-.32A8 8 0 0 1 12.04 3.9zm-3.3 3.9c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.13.17 1.76 2.8 4.34 3.8 2.14.85 2.58.68 3.04.64.47-.04 1.5-.61 1.71-1.2.21-.6.21-1.1.15-1.21-.06-.1-.23-.17-.48-.29-.25-.13-1.5-.74-1.73-.82-.23-.09-.4-.13-.57.12-.17.25-.65.82-.8.99-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.12-.14.17-.25.25-.41.09-.17.04-.31-.02-.44-.06-.12-.56-1.37-.78-1.87-.2-.49-.41-.42-.56-.43h-.5z"/></svg>
+                <span>{{ $heroButtonLabel }}</span>
+            </a>
+        @endif
     </section>
 
     {{-- ================= FOOTER ================= --}}

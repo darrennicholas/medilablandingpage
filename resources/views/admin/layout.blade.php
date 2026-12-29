@@ -3,11 +3,18 @@
     $adminName = $adminUser->name ?? 'Admin';
     $adminEmail = $adminUser->email ?? 'admin@medilab.com';
     $adminInitial = mb_strtoupper(mb_substr($adminName, 0, 1));
-    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*', 'admin.tentang.*', 'admin.layanan.*', 'admin.dokter.*', 'admin.module');
+    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*', 'admin.tentang.*', 'admin.layanan.*', 'admin.dokter.*', 'admin.hubungi.*', 'admin.module');
     $isLayananPage = request()->routeIs('admin.layanan.*', 'admin.layanan-kami');
     $activeLayananSub = request()->routeIs('admin.layanan.hero') ? 'hero' : (request()->routeIs('admin.layanan.*') ? 'daftar' : null);
     $isDokterPage = request()->routeIs('admin.dokter.*');
     $activeDokterSub = request()->routeIs('admin.dokter.hero') ? 'hero' : (request()->routeIs('admin.dokter.*') ? 'daftar' : null);
+    $isHubungiPage = request()->routeIs('admin.hubungi.*', 'admin.messages');
+    $activeHubungiSub = match (true) {
+        request()->routeIs('admin.hubungi.hero') => 'hero',
+        request()->routeIs('admin.hubungi.kontak') => 'kontak',
+        request()->routeIs('admin.messages') => 'pertanyaan',
+        default => null,
+    };
     $isBerandaPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*');
     $isTentangPage = request()->routeIs('admin.tentang.*');
     $activeTentangSub = match (true) {
@@ -157,10 +164,16 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11h6M9 14.5h6M9 18h4"/></svg>
                     <span>Artikel &amp; Berita</span>
                 </a>
-                <a class="side-link{{ request()->routeIs('admin.messages') ? ' is-active' : '' }}" href="{{ route('admin.messages') }}" @if (request()->routeIs('admin.messages')) aria-current="page" @endif>
+                <button class="side-link side-link-parent{{ $isHubungiPage ? ' is-active' : '' }}" type="button" id="sideHubungiToggle" aria-expanded="{{ $isHubungiPage ? 'true' : 'false' }}" aria-controls="sideHubungiMenu">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h12a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11Zm2.1.3 6.4 4.9 6.4-4.9H5.6Z"/></svg>
                     <span>Hubungi Kami</span>
-                </a>
+                    <svg class="side-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="side-sub" id="sideHubungiMenu" aria-label="Submenu Hubungi Kami" @if (! $isHubungiPage) hidden @endif>
+                    <a class="side-sub-link{{ $activeHubungiSub === 'hero' ? ' is-active' : '' }}" href="{{ route('admin.hubungi.hero') }}" @if ($activeHubungiSub === 'hero') aria-current="page" @endif>Hero Banner</a>
+                    <a class="side-sub-link{{ $activeHubungiSub === 'kontak' ? ' is-active' : '' }}" href="{{ route('admin.hubungi.kontak') }}" @if ($activeHubungiSub === 'kontak') aria-current="page" @endif>Informasi Kontak</a>
+                    <a class="side-sub-link{{ $activeHubungiSub === 'pertanyaan' ? ' is-active' : '' }}" href="{{ route('admin.messages') }}" @if ($activeHubungiSub === 'pertanyaan') aria-current="page" @endif>Kirim Pertanyaan</a>
+                </div>
             </div>
 
             <div class="side-group" data-side-group>

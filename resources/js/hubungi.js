@@ -9,6 +9,26 @@ function fitPage() {
 fitPage();
 window.addEventListener('resize', fitPage);
 
+/* Judul banner menyesuaikan lebar agar tidak pernah terpotong. */
+const bannerTitle = document.querySelector('.hbn-title');
+function fitBannerTitle() {
+    if (!bannerTitle || !bannerTitle.textContent.trim()) return;
+    const cs = getComputedStyle(bannerTitle);
+    const scale = bannerTitle.offsetWidth ? bannerTitle.getBoundingClientRect().width / bannerTitle.offsetWidth : 1;
+    const available = (bannerTitle.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * scale;
+    const range = document.createRange();
+    let size = 132;
+    bannerTitle.style.fontSize = `${size}px`;
+    while (size > 48) {
+        range.selectNodeContents(bannerTitle);
+        if (range.getBoundingClientRect().width <= available) break;
+        size -= 2;
+        bannerTitle.style.fontSize = `${size}px`;
+    }
+}
+fitBannerTitle();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBannerTitle);
+
 /* ---------- Header glass sticky ---------- */
 const header = document.querySelector('.thdr');
 
