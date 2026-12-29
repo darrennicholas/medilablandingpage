@@ -63,8 +63,8 @@ class DokterKamiController extends Controller
         $subtitleVal = (string) old('subtitle', $section->subtitle ?? self::DEFAULTS['subtitle']);
 
         $catalog = array_map(function ($doctor) {
-            $doctor['portrait'] = asset('images/dokter/' . $doctor['image']);
-            $doctor['card_image'] = $doctor['baked'] ? asset('images/' . $doctor['baked']) : null;
+            $doctor['portrait'] = $doctor['image_url'];
+            $doctor['card_image'] = $doctor['baked_url'];
             $doctor['url'] = url('/dokter/' . $doctor['slug']);
             $doctor['name'] = $doctor['full'];
 
@@ -172,8 +172,8 @@ class DokterKamiController extends Controller
                 'slug' => $slug,
                 'name' => $doctor['full'],
                 'spec' => $doctor['spec'],
-                'image' => $doctor['baked'] ? asset('images/' . $doctor['baked']) : asset('images/dokter/' . $doctor['image']),
-                'portrait' => asset('images/dokter/' . $doctor['image']),
+                'image' => $doctor['baked_url'] ?: $doctor['image_url'],
+                'portrait' => $doctor['image_url'],
                 'baked' => (bool) $doctor['baked'],
                 'url' => url('/dokter/' . $slug),
             ];

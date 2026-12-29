@@ -4,8 +4,12 @@ use App\Http\Controllers\Admin\ArtikelBeritaController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DokterCmsController;
+use App\Http\Controllers\Admin\DokterHeroController;
 use App\Http\Controllers\Admin\DokterKamiController;
 use App\Http\Controllers\Admin\HeroBannerController;
+use App\Http\Controllers\Admin\LayananCmsController;
+use App\Http\Controllers\Admin\LayananHeroController;
 use App\Http\Controllers\Admin\LayananKamiController;
 use App\Http\Controllers\Admin\PaketPromoController;
 use App\Http\Controllers\Admin\TentangCabangController;
@@ -79,24 +83,51 @@ Route::get('/tentang', function () {
         'tentangSertifikat' => TentangSertifikatController::publicData(),
     ]);
 })->name('tentang');
-Route::view('/layanan', 'layanan')->name('layanan');
-Route::view('/layanan/hemodialisa', 'layanan-hemodialisa')->name('layanan.hemodialisa');
-Route::view('/layanan/mcu', 'layanan-mcu')->name('layanan.mcu');
-Route::view('/layanan/laboratorium', 'layanan-laboratorium')->name('layanan.laboratorium');
-Route::view('/layanan/vaksinasi', 'layanan-vaksinasi')->name('layanan.vaksinasi');
-Route::view('/layanan/farmasi', 'layanan-farmasi')->name('layanan.farmasi');
-Route::view('/layanan/konsultasi', 'layanan-konsultasi')->name('layanan.konsultasi');
-Route::view('/layanan/radiologi', 'layanan-radiologi')->name('layanan.radiologi');
-Route::view('/layanan/elektromedis', 'layanan-elektromedis')->name('layanan.elektromedis');
-Route::view('/layanan/homecare', 'layanan-homecare')->name('layanan.homecare');
-Route::view('/layanan/corporate', 'layanan-corporate')->name('layanan.corporate');
+Route::get('/layanan', function () {
+    $hero = LayananHeroController::publicSection();
+    return view('layanan', [
+        'layananHero' => $hero,
+        'layananItems' => LayananCmsController::publicData(is_array($hero->items) ? $hero->items : null),
+    ]);
+})->name('layanan');
+foreach ([
+    'hemodialisa' => 'layanan-hemodialisa',
+    'mcu' => 'layanan-mcu',
+    'laboratorium' => 'layanan-laboratorium',
+    'homecare' => 'layanan-homecare',
+    'corporate' => 'layanan-corporate',
+    'radiologi' => 'layanan-radiologi',
+    'vaksinasi' => 'layanan-vaksinasi',
+    'farmasi' => 'layanan-farmasi',
+    'konsultasi' => 'layanan-konsultasi',
+    'elektromedis' => 'layanan-elektromedis',
+] as $detailSlug => $detailView) {
+    Route::get('/layanan/' . $detailSlug, function () use ($detailSlug, $detailView) {
+        return view($detailView, [
+            'layananItem' => LayananCmsController::publicBySlug($detailSlug),
+        ]);
+    })->name('layanan.' . $detailSlug);
+}
 Route::view('/artikel', 'artikel')->name('artikel');
 Route::get('/artikel/{slug}', function (string $slug) {
     return view('artikel-detail', ['slug' => $slug]);
 })->name('artikel.detail');
-Route::view('/dokter', 'dokter')->name('dokter');
+Route::get('/dokter', function () {
+    $dokterHero = DokterHeroController::publicSection();
+
+    return view('dokter', [
+        'dokterHero' => $dokterHero,
+        'doctors' => DokterCmsController::publicData(DokterHeroController::normalizeSlugs($dokterHero->items ?? [])),
+    ]);
+})->name('dokter');
 Route::get('/dokter/{slug}', function (string $slug) {
-    return view('dokter-detail', ['slug' => $slug]);
+    $doctor = DokterCmsController::publicBySlug($slug);
+    abort_unless($doctor, 404);
+
+    return view('dokter-detail', [
+        'doctor' => $doctor,
+        'recommendations' => DokterCmsController::resolvedRecommendations($doctor),
+    ]);
 })->name('dokter.detail');
 Route::get('/hubungi-kami', [ContactController::class, 'index'])->name('hubungi');
 Route::post('/hubungi-kami', [ContactController::class, 'store'])->name('hubungi.store');
@@ -178,6 +209,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/beranda/{page}', [CmsPageController::class, 'beranda'])
             ->whereIn('page', array_keys(CmsPageController::BERANDA_PAGES))
             ->name('beranda.page');
+
+        Route::get('/layanan', [LayananCmsController::class, 'index'])->name('layanan.index');
+        Route::get('/layanan/tambah', [LayananCmsController::class, 'create'])->name('layanan.create');
+        Route::post('/layanan/tambah', [LayananCmsController::class, 'store'])->name('layanan.store');
+        Route::post('/layanan/urutan', [LayananCmsController::class, 'reorder'])->name('layanan.reorder');
+        Route::get('/layanan/hero-banner', [LayananHeroController::class, 'edit'])->name('layanan.hero');
+        Route::post('/layanan/hero-banner', [LayananHeroController::class, 'save'])->name('layanan.hero.save');
+        Route::get('/layanan/{layanan}/edit', [LayananCmsController::class, 'edit'])->name('layanan.edit');
+        Route::post('/layanan/{layanan}', [LayananCmsController::class, 'update'])->name('layanan.update');
+        Route::delete('/layanan/{layanan}', [LayananCmsController::class, 'destroy'])->name('layanan.destroy');
+
+        Route::get('/dokter', [DokterCmsController::class, 'index'])->name('dokter.index');
+        Route::get('/dokter/tambah', [DokterCmsController::class, 'create'])->name('dokter.create');
+        Route::post('/dokter/tambah', [DokterCmsController::class, 'store'])->name('dokter.store');
+        Route::post('/dokter/urutan', [DokterCmsController::class, 'reorder'])->name('dokter.reorder');
+        Route::get('/dokter/hero-banner', [DokterHeroController::class, 'edit'])->name('dokter.hero');
+        Route::post('/dokter/hero-banner', [DokterHeroController::class, 'save'])->name('dokter.hero.save');
+        Route::get('/dokter/{dokter}/edit', [DokterCmsController::class, 'edit'])->name('dokter.edit');
+        Route::post('/dokter/{dokter}', [DokterCmsController::class, 'update'])->name('dokter.update');
+        Route::delete('/dokter/{dokter}', [DokterCmsController::class, 'destroy'])->name('dokter.destroy');
 
         Route::get('/{module}', [CmsPageController::class, 'module'])
             ->whereIn('module', array_keys(CmsPageController::MODULES))

@@ -2,75 +2,79 @@
 
 namespace App\Support;
 
+use App\Http\Controllers\Admin\DokterCmsController;
+use App\Models\DokterItem;
+
 class DokterCatalog
 {
+    public const BAKED = [
+        'kristiyono' => 'doctor-1.webp',
+        'ernest' => 'doctor-2.webp',
+        'andrina' => 'doctor-3.webp',
+        'komala' => 'doctor-4.webp',
+    ];
+
     /**
-     * Data dokter publik (sumber: halaman Dokter & section Dokter Kami Beranda).
+     * Data dokter publik (sumber: CMS Dokter, fallback ke data landing lama).
      */
     public static function all(): array
     {
-        return [
-            [
-                'slug' => 'kristiyono',
-                'image' => 'kristiyono.png',
+        try {
+            $items = DokterItem::query()
+                ->where('status', 'published')
+                ->whereNotNull('published_at')
+                ->orderBy('sort')
+                ->orderBy('id')
+                ->get();
+        } catch (\Throwable $e) {
+            $items = collect();
+        }
+
+        if ($items->count()) {
+            return $items->map(function (DokterItem $item) {
+                [$big, $sub] = DokterCmsController::splitName($item->name);
+                $baked = isset(self::BAKED[$item->slug]) && $item->image === 'images/dokter/' . $item->slug . '.png'
+                    ? self::BAKED[$item->slug]
+                    : null;
+
+                return [
+                    'slug' => (string) $item->slug,
+                    'image' => (string) $item->image,
+                    'image_url' => DokterCmsController::imageUrl($item->image),
+                    'w' => 177,
+                    'h' => 256,
+                    'full' => (string) $item->name,
+                    'big' => $big,
+                    'sub' => $sub,
+                    'spec' => (string) ($item->specialization ?? ''),
+                    'baked' => $baked,
+                    'baked_url' => $baked ? asset('images/' . $baked) : null,
+                    'loc' => is_array($item->locations) ? array_values($item->locations) : [],
+                ];
+            })->all();
+        }
+
+        $out = [];
+        foreach (DokterCmsController::defaultItems() as $row) {
+            [$big, $sub] = DokterCmsController::splitName($row['name']);
+            $baked = self::BAKED[$row['slug']] ?? null;
+            $out[] = [
+                'slug' => $row['slug'],
+                'image' => $row['image'],
+                'image_url' => DokterCmsController::imageUrl($row['image']),
                 'w' => 177,
                 'h' => 256,
-                'full' => 'dr. Kristiyono',
-                'spec' => 'Dokter Umum & ICV',
-                'baked' => 'doctor-1.webp',
-                'loc' => ['Cempaka Putih'],
-            ],
-            [
-                'slug' => 'ernest',
-                'image' => 'ernest.png',
-                'w' => 156,
-                'h' => 249,
-                'full' => 'dr. Ernest Sumito Anggrek, Sp.PD',
-                'spec' => 'Spesialis Penyakit Dalam',
-                'baked' => 'doctor-2.webp',
-                'loc' => ['Cempaka Putih'],
-            ],
-            [
-                'slug' => 'andrina',
-                'image' => 'andrina.png',
-                'w' => 171,
-                'h' => 246,
-                'full' => 'dr. Andrina Sophia, Sp.PD',
-                'spec' => 'Spesialis Penyakit Dalam',
-                'baked' => 'doctor-3.webp',
-                'loc' => ['Cempaka Putih'],
-            ],
-            [
-                'slug' => 'komala',
-                'image' => 'komala.png',
-                'w' => 190,
-                'h' => 249,
-                'full' => 'dr. Komala Dewi, Sp. Rad.',
-                'spec' => 'Spesialis Radiologi',
-                'baked' => 'doctor-4.webp',
-                'loc' => ['Cempaka Putih'],
-            ],
-            [
-                'slug' => 'dewi',
-                'image' => 'dewi.png',
-                'w' => 158,
-                'h' => 251,
-                'full' => 'dr. Dewi Yennita, Sp.PK',
-                'spec' => 'Spesialis Patologi',
-                'baked' => null,
-                'loc' => ['Cempaka Putih'],
-            ],
-            [
-                'slug' => 'dhiva',
-                'image' => 'dhiva.png',
-                'w' => 154,
-                'h' => 250,
-                'full' => 'dr. Dhiva Lathifa R.',
-                'spec' => 'Dokter Umum & P3K',
-                'baked' => null,
-                'loc' => ['Cempaka Putih'],
-            ],
-        ];
+                'full' => $row['name'],
+                'big' => $big,
+                'sub' => $sub,
+                'spec' => $row['specialization'],
+                'baked' => $baked,
+                'baked_url' => $baked ? asset('images/' . $baked) : null,
+                'loc' => $row['locations'],
+            ];
+        }
+
+        return $out;
     }
 
     public static function bySlug(): array

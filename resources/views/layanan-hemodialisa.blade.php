@@ -24,6 +24,29 @@
     $waBpjs = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin bertanya tentang prosedur BPJS untuk layanan Hemodialisa.');
     $waKatalog = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin melihat katalog layanan Hemodialisa.');
 @endphp
+@php
+    $detailItem = $layananItem ?? \App\Http\Controllers\Admin\LayananCmsController::publicBySlug('hemodialisa');
+    $detailJenis = \App\Http\Controllers\Admin\LayananCmsController::normalizeJenis($detailItem->jenis ?? []);
+    $accordion = array_values(array_map(fn ($j) => ['t' => (string) ($j['name'] ?? ''), 'a' => (string) ($j['description'] ?? '')], $detailJenis));
+    $jenisTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->jenis_title ?? ''));
+    $jenisSubtitle = trim((string) ($detailItem->jenis_subtitle ?? ''));
+    $jenisImageUrl = ! empty($detailJenis[0]['image']) ? \App\Http\Controllers\Admin\LayananCmsController::imageUrl($detailJenis[0]['image']) : null;
+    $jenisImageUrls = array_map(fn ($j) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($j['image'] ?? ''), $detailJenis);
+    $supportTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->support_title ?? ''));
+    $supportSubtitle = trim((string) ($detailItem->support_subtitle ?? ''));
+    $supportData = \App\Http\Controllers\Admin\LayananCmsController::normalizeSupport($detailItem->support ?? null);
+    $supportImageUrls = array_map(fn ($p) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($p), $supportData['images']);
+    $supportCards = $supportData['cards'];
+    $detailDocs = \App\Http\Controllers\Admin\LayananCmsController::normalizeDoctors($detailItem->doctors ?? []);
+    foreach (\App\Support\DokterCatalog::all() as $d) {
+        if (! isset($doctors[$d['slug']])) {
+            $doctors[$d['slug']] = ['big' => $d['big'], 'sub' => $d['sub'], 'full' => $d['full'], 'spec' => $d['spec'], 'photo' => basename((string) $d['image']), 'photo_url' => $d['image_url'], 'w' => $d['w'], 'h' => $d['h']];
+        }
+    }
+    $docSlugs = array_values(array_filter(array_map(fn ($d) => (string) ($d['slug'] ?? ''), $detailDocs), fn ($s) => isset($doctors[$s])));
+    $detailFaqs = \App\Http\Controllers\Admin\LayananCmsController::normalizeFaqs($detailItem->faqs ?? []);
+    $faqs = array_map(fn ($f) => ['q' => (string) ($f['question'] ?? ''), 'a' => (string) ($f['answer'] ?? '')], $detailFaqs);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -54,8 +77,8 @@
     {{-- ================= SOLUSI KESEHATAN ================= --}}
     <section class="hm-s1" aria-labelledby="hm-s1-title">
         <p class="hm-label hm-s1-label">JENIS PEMERIKSAAN HEMODIALISA</p>
-        <h2 class="hm-heading hm-s1-title" id="hm-s1-title"><span class="g">Solusi Kesehatan</span> untuk<br>Setiap <span class="g">Kebutuhan</span> Anda</h2>
-        <p class="hm-desc hm-s1-desc">Temukan berbagai layanan kesehatan Medialys yang dirancang untuk<br>mendukung kebutuhan pemeriksaan, konsultasi, hingga perawatan Anda.</p>
+        <h2 class="hm-heading hm-s1-title" id="hm-s1-title">{!! $jenisTitleHtml !!}</h2>
+        <p class="hm-desc hm-s1-desc">{!! nl2br(e($jenisSubtitle)) !!}</p>
 
         <figure class="hm-xray">
             <img src="{{ asset('images/hemodialisa/xray.webp') }}" alt="Dokter memeriksa hasil foto rontgen pasien" width="323" height="646" loading="lazy">
@@ -64,7 +87,7 @@
         <div class="hm-acc" id="hm-acc">
             @foreach ($accordion as $i => $item)
                 @php($open = $i === 0)
-                <div class="hm-acc-item{{ $open ? ' is-open' : '' }}">
+                <div class="hm-acc-item{{ $open ? ' is-open' : '' }}" data-open-img="{{ $jenisImageUrls[$i] ?? '' }}">
                     <button class="hm-acc-head" type="button" id="hm-acc-h-{{ $i }}" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="hm-acc-b-{{ $i }}">
                         <span class="hm-acc-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="hm-acc-title">{{ $item['t'] }}</span>
@@ -81,25 +104,25 @@
     {{-- ================= FASILITAS / RUANG HEMODIALISA ================= --}}
     <section class="hm-fas" aria-labelledby="hm-fas-title">
         <p class="hm-label hm-fas-label">FASILITAS</p>
-        <h2 class="hm-heading hm-fas-title" id="hm-fas-title"><span class="g">Ruang</span><br><span class="g">Hemodialisa</span><br>yang <span class="g">Nyaman</span><br>untuk Perawatan<br>Anda</h2>
+        <h2 class="hm-heading hm-fas-title" id="hm-fas-title">{!! $supportTitleHtml !!}</h2>
 
         <div class="hm-bento" data-reveal>
             <figure class="hm-tile hm-tile-a">
-                <img src="{{ asset('images/hemodialisa/ruang.webp') }}" alt="Ruang perawatan hemodialisa Medilab" width="269" height="354" loading="lazy" style="object-position: 64% 45%;">
+                <img src="{{ $supportImageUrls[0] ?: asset('images/hemodialisa/ruang.webp') }}" alt="Ruang perawatan hemodialisa Medilab" width="269" height="354" loading="lazy" style="object-position: 64% 45%;">
             </figure>
             <div class="hm-tile hm-tile-b">
-                <h3>Lingkungan<br>Terjaga</h3>
-                <p>Lingkungan perawatan yang bersih dan tertata untuk mendukung kenyamanan pasien.</p>
+                <h3>{!! nl2br(e($supportCards[0]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[0]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="hm-tile hm-tile-c">
-                <img src="{{ asset('images/hemodialisa/mesin.webp') }}" alt="Mesin hemodialisa di ruang perawatan Medilab" width="269" height="617" loading="lazy">
+                <img src="{{ $supportImageUrls[1] ?: asset('images/hemodialisa/mesin.webp') }}" alt="Mesin hemodialisa di ruang perawatan Medilab" width="269" height="617" loading="lazy">
             </figure>
             <div class="hm-tile hm-tile-d">
-                <h3>Lingkungan<br>Terjaga</h3>
-                <p>Lingkungan perawatan yang bersih dan tertata untuk mendukung kenyamanan pasien.</p>
+                <h3>{!! nl2br(e($supportCards[1]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[1]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="hm-tile hm-tile-e">
-                <img src="{{ asset('images/hemodialisa/ruang.webp') }}" alt="Peralatan pemantauan pasien hemodialisa Medilab" width="269" height="356" loading="lazy" style="object-position: 42% 50%;">
+                <img src="{{ $supportImageUrls[2] ?: asset('images/hemodialisa/ruang.webp') }}" alt="Peralatan pemantauan pasien hemodialisa Medilab" width="269" height="356" loading="lazy" style="object-position: 42% 50%;">
             </figure>
         </div>
     </section>
@@ -115,7 +138,7 @@
                 @php($r = $doctors[$ds])
                 <a class="hm-dcard" href="{{ url('/dokter/' . $ds) }}" aria-label="Lihat profil {{ $r['full'] }} — {{ $r['spec'] }}">
                     <span class="hm-dcard-fade" aria-hidden="true"></span>
-                    <img class="hm-dcard-photo" src="{{ asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
+                    <img class="hm-dcard-photo" src="{{ $r['photo_url'] ?? asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
                     <span class="hm-dcard-body">
                         <span class="hm-dcard-name">{{ $r['big'] }}@if ($r['sub'] !== '')<small>{{ $r['sub'] }}</small>@endif</span>
                         <span class="hm-dcard-spec">{{ $r['spec'] }}</span>

@@ -90,9 +90,9 @@ initAccordion('.ch-faq-item', '.ch-faq-q', '.ch-faq-a');
             const seg = segs[i];
             if (!seg) return;
             if (it.classList.contains('is-open')) {
-                seg.style.backgroundImage = `url("${openUrl}")`;
+                seg.style.backgroundImage = `url("${it.dataset.openImg || openUrl}")`;
                 seg.style.backgroundRepeat = 'no-repeat';
-                seg.style.backgroundSize = 'cover';
+                seg.style.backgroundSize = 'contain';
                 seg.style.backgroundPosition = 'center top';
             } else {
                 seg.style.backgroundImage = `url("${stackUrl}")`;

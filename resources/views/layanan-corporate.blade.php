@@ -22,6 +22,29 @@
 
     $waKatalog = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin melihat katalog layanan Corporate Healthcare.');
 @endphp
+@php
+    $detailItem = $layananItem ?? \App\Http\Controllers\Admin\LayananCmsController::publicBySlug('corporate');
+    $detailJenis = \App\Http\Controllers\Admin\LayananCmsController::normalizeJenis($detailItem->jenis ?? []);
+    $accordion = array_values(array_map(fn ($j) => ['t' => (string) ($j['name'] ?? ''), 'a' => (string) ($j['description'] ?? '')], $detailJenis));
+    $jenisTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->jenis_title ?? ''));
+    $jenisSubtitle = trim((string) ($detailItem->jenis_subtitle ?? ''));
+    $jenisImageUrl = ! empty($detailJenis[0]['image']) ? \App\Http\Controllers\Admin\LayananCmsController::imageUrl($detailJenis[0]['image']) : null;
+    $jenisImageUrls = array_map(fn ($j) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($j['image'] ?? ''), $detailJenis);
+    $supportTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->support_title ?? ''));
+    $supportSubtitle = trim((string) ($detailItem->support_subtitle ?? ''));
+    $supportData = \App\Http\Controllers\Admin\LayananCmsController::normalizeSupport($detailItem->support ?? null);
+    $supportImageUrls = array_map(fn ($p) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($p), $supportData['images']);
+    $supportCards = $supportData['cards'];
+    $detailDocs = \App\Http\Controllers\Admin\LayananCmsController::normalizeDoctors($detailItem->doctors ?? []);
+    foreach (\App\Support\DokterCatalog::all() as $d) {
+        if (! isset($doctors[$d['slug']])) {
+            $doctors[$d['slug']] = ['big' => $d['big'], 'sub' => $d['sub'], 'full' => $d['full'], 'spec' => $d['spec'], 'photo' => basename((string) $d['image']), 'photo_url' => $d['image_url'], 'w' => $d['w'], 'h' => $d['h']];
+        }
+    }
+    $docSlugs = array_values(array_filter(array_map(fn ($d) => (string) ($d['slug'] ?? ''), $detailDocs), fn ($s) => isset($doctors[$s])));
+    $detailFaqs = \App\Http\Controllers\Admin\LayananCmsController::normalizeFaqs($detailItem->faqs ?? []);
+    $faqs = array_map(fn ($f) => ['q' => (string) ($f['question'] ?? ''), 'a' => (string) ($f['answer'] ?? '')], $detailFaqs);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -52,8 +75,8 @@
     {{-- ================= SOLUSI KESEHATAN ================= --}}
     <section class="ch-s1" aria-labelledby="ch-s1-title">
         <p class="ch-label ch-s1-label">JENIS LAYANAN CORPORATE HEALTHCARE</p>
-        <h2 class="ch-heading ch-s1-title" id="ch-s1-title"><span class="g">Solusi Kesehatan</span> untuk<br>Setiap <span class="g">Kebutuhan</span> Anda</h2>
-        <p class="ch-desc ch-s1-desc">Temukan berbagai layanan kesehatan Medialys yang dirancang untuk<br>mendukung kebutuhan pemeriksaan, konsultasi, hingga perawatan Anda.</p>
+        <h2 class="ch-heading ch-s1-title" id="ch-s1-title">{!! $jenisTitleHtml !!}</h2>
+        <p class="ch-desc ch-s1-desc">{!! nl2br(e($jenisSubtitle)) !!}</p>
 
         <figure class="ch-xray">
             <img src="{{ asset('images/corporate/xray.webp') }}" alt="Deretan hasil foto rontgen pemeriksaan kesehatan karyawan" width="323" height="500" loading="lazy">
@@ -61,7 +84,7 @@
 
         <div class="ch-acc" id="ch-acc">
             @foreach ($accordion as $i => $item)
-                <div class="ch-acc-item">
+                <div class="ch-acc-item" data-open-img="{{ $jenisImageUrls[$i] ?? '' }}">
                     <button class="ch-acc-head" type="button" id="ch-acc-h-{{ $i }}" aria-expanded="false" aria-controls="ch-acc-b-{{ $i }}">
                         <span class="ch-acc-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="ch-acc-title">{{ $item['t'] }}</span>
@@ -78,25 +101,25 @@
     {{-- ================= BENTO ================= --}}
     <section class="ch-exp" aria-labelledby="ch-exp-title">
         <p class="ch-label ch-exp-label">LOREM IPSUM</p>
-        <h2 class="ch-heading ch-exp-title" id="ch-exp-title">Lorem <span class="g">ipsum</span><br>dolor sit amet,<br><span class="g">consectetur</span><br>adipiscing elit,</h2>
+        <h2 class="ch-heading ch-exp-title" id="ch-exp-title">{!! $supportTitleHtml !!}</h2>
 
         <div class="ch-bento" data-reveal>
             <figure class="ch-tile ch-tile-a">
-                <img src="{{ asset('images/corporate/tenaga.webp') }}" alt="Tenaga medis Medilab menyiapkan peralatan pemeriksaan" width="269" height="356" loading="lazy">
+                <img src="{{ $supportImageUrls[0] ?: asset('images/corporate/tenaga.webp') }}" alt="Tenaga medis Medilab menyiapkan peralatan pemeriksaan" width="269" height="356" loading="lazy">
             </figure>
             <div class="ch-tile ch-tile-b">
-                <h3>Lorem ipsum dolor<br>sit amet</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt</p>
+                <h3>{!! nl2br(e($supportCards[0]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[0]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="ch-tile ch-tile-c">
-                <img src="{{ asset('images/corporate/suntik.webp') }}" alt="Petugas medis melakukan tindakan pemeriksaan kepada pasien" width="269" height="617" loading="lazy">
+                <img src="{{ $supportImageUrls[1] ?: asset('images/corporate/suntik.webp') }}" alt="Petugas medis melakukan tindakan pemeriksaan kepada pasien" width="269" height="617" loading="lazy">
             </figure>
             <div class="ch-tile ch-tile-d">
-                <h3>Lorem ipsum dolor<br>sit amet</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt</p>
+                <h3>{!! nl2br(e($supportCards[1]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[1]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="ch-tile ch-tile-e">
-                <img src="{{ asset('images/corporate/vaksin.webp') }}" alt="Dokter melakukan tindakan medis kepada pasien" width="269" height="356" loading="lazy">
+                <img src="{{ $supportImageUrls[2] ?: asset('images/corporate/vaksin.webp') }}" alt="Dokter melakukan tindakan medis kepada pasien" width="269" height="356" loading="lazy">
             </figure>
         </div>
     </section>
@@ -112,7 +135,7 @@
                 @php($r = $doctors[$ds])
                 <a class="ch-dcard" href="{{ url('/dokter/' . $ds) }}" aria-label="Lihat profil {{ $r['full'] }} — {{ $r['spec'] }}">
                     <span class="ch-dcard-fade" aria-hidden="true"></span>
-                    <img class="ch-dcard-photo" src="{{ asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
+                    <img class="ch-dcard-photo" src="{{ $r['photo_url'] ?? asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
                     <span class="ch-dcard-body">
                         <span class="ch-dcard-name">{{ $r['big'] }}@if ($r['sub'] !== '')<small>{{ $r['sub'] }}</small>@endif</span>
                         <span class="ch-dcard-spec">{{ $r['spec'] }}</span>

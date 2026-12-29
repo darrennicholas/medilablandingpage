@@ -15,79 +15,35 @@
 <body class="layanan-body">
 @php
     $waSchedule = 'https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20membuat%20janji%20konsultasi';
-    $filters = ['Semua', 'Cempaka Putih', 'Lampung', 'Pekalongan'];
-    $layanan = [
-        [
-            'slug' => 'hemodialisa', 'name' => 'Hemodialisa', 'img' => 'hemodialisa.webp',
-            'tags' => ['Walk-In', '1 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Layanan cuci darah (hemodialisa) dengan peralatan modern dan tenaga medis berpengalaman.',
-            'tint' => '128, 172, 186',
-            'loc' => ['Cempaka Putih', 'Lampung', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'mcu', 'name' => 'Medical Check Up (MCU)', 'img' => 'mcu.webp',
-            'tags' => ['On-Site', 'Walk-In', '4 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Paket pemeriksaan kesehatan menyeluruh untuk individu, atlet, hingga kebutuhan perusahaan.',
-            'tint' => '72, 49, 33',
-            'loc' => ['Cempaka Putih', 'Lampung', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'laboratorium', 'name' => 'Laboratorium', 'img' => 'laboratorium.webp',
-            'tags' => ['On-Site', 'Walk-In', '1 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Pemeriksaan laboratorium klinik dengan hasil akurat dan cepat untuk menunjang diagnosis.',
-            'tint' => '12, 127, 157',
-            'loc' => ['Cempaka Putih', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'homecare', 'name' => 'Homecare Services', 'img' => 'homecare.webp',
-            'tags' => ['On-Site', '4 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Layanan perawatan di rumah oleh tenaga medis profesional untuk kenyamanan pasien.',
-            'tint' => '149, 165, 173',
-            'loc' => ['Cempaka Putih', 'Lampung', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'corporate', 'name' => 'Corporate Healthcare', 'img' => 'corporate.webp',
-            'tags' => ['On-Site', 'Walk-In', '4 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Solusi kesehatan karyawan dan perusahaan, mulai dari MCU hingga layanan klinik.',
-            'tint' => '25, 15, 13',
-            'loc' => ['Cempaka Putih'],
-        ],
-        [
-            'slug' => 'radiologi', 'name' => 'Radiologi', 'img' => 'radiologi.webp',
-            'tags' => ['On-Site', 'Walk-In', '4 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Pemeriksaan pencitraan medis seperti Rontgen, USG, hingga CT Scan dengan teknologi terkini.',
-            'tint' => '178, 125, 67',
-            'loc' => ['Cempaka Putih', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'vaksinasi', 'name' => 'Vaksinasi', 'img' => 'vaksinasi.webp',
-            'tags' => ['On-Site', 'Walk-In', '4 Vaksin', '3 Tenaga Medis'],
-            'desc' => 'Berbagai jenis vaksinasi untuk anak hingga dewasa, termasuk vaksin perjalanan.',
-            'tint' => '90, 34, 28',
-            'loc' => ['Cempaka Putih', 'Lampung', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'farmasi', 'name' => 'Farmasi', 'img' => 'farmasi.webp',
-            'tags' => ['On-Site', 'Walk-In', '1 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Instalasi farmasi dengan obat-obatan lengkap dan pelayanan resep yang cepat.',
-            'tint' => '153, 101, 58',
-            'loc' => ['Cempaka Putih', 'Lampung', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'konsultasi', 'name' => 'Konsultasi Dokter & Spesialis', 'img' => 'konsultasi.webp',
-            'tags' => ['Walk-In', '1 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Konsultasi dengan dokter umum dan spesialis untuk penanganan kesehatan yang tepat.',
-            'tint' => '74, 139, 150',
-            'loc' => ['Cempaka Putih', 'Lampung', 'Pekalongan'],
-        ],
-        [
-            'slug' => 'elektromedis', 'name' => 'Elektromedis', 'img' => 'elektromedis.webp',
-            'tags' => ['On-Site', 'Walk-In', '1 Layanan', '3 Tenaga Medis'],
-            'desc' => 'Layanan elektromedis untuk pemeriksaan fungsi jantung dan pemantauan medis lainnya.',
-            'tint' => '121, 117, 104',
-            'loc' => ['Cempaka Putih'],
-        ],
-    ];
+    $heroSection = $layananHero ?? \App\Http\Controllers\Admin\LayananHeroController::publicSection();
+    $heroTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($heroSection->title ?? \App\Http\Controllers\Admin\LayananHeroController::DEFAULTS['title']));
+    $heroSubtitle = trim(str_replace(["
+", ""], "
+", (string) ($heroSection->subtitle ?? \App\Http\Controllers\Admin\LayananHeroController::DEFAULTS['subtitle'])));
+    $heroImageUrl = \App\Http\Controllers\Admin\LayananHeroController::imageUrl($heroSection->image ?: 'images/layanan/hero.webp') ?: asset('images/layanan/hero.webp');
+    $heroPlainTitle = trim(strip_tags($heroTitleHtml));
+    $layananSource = collect($layananItems ?? \App\Http\Controllers\Admin\LayananCmsController::publicData());
+    $layanan = $layananSource->map(function ($it) {
+        return [
+            'slug' => (string) ($it->slug ?? ''),
+            'name' => (string) ($it->name ?? ''),
+            'image_url' => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($it->image),
+            'tags' => is_array($it->tags) ? array_values($it->tags) : [],
+            'desc' => (string) ($it->description ?? ''),
+            'tint' => (string) ($it->tint ?: '11, 107, 56'),
+            'loc' => is_array($it->locations) ? array_values($it->locations) : [],
+        ];
+    })->all();
+    $allLocations = [];
+    foreach ($layanan as $service) {
+        foreach ($service['loc'] as $locName) { $allLocations[$locName] = true; }
+    }
+    $filters = ['Semua'];
+    foreach (['Cempaka Putih', 'Lampung', 'Pekalongan'] as $locName) {
+        if (isset($allLocations[$locName])) { $filters[] = $locName; unset($allLocations[$locName]); }
+    }
+    foreach (array_keys($allLocations) as $locName) { $filters[] = $locName; }
+    if (count($filters) === 1) { $filters = ['Semua', 'Cempaka Putih', 'Lampung', 'Pekalongan']; }
 @endphp
 
 <div class="lpage" id="layanan-page">
@@ -96,9 +52,11 @@
 
     {{-- ================= HERO ================= --}}
     <section class="l-hero" aria-labelledby="l-hero-title">
-        <img src="{{ asset('images/layanan/hero.webp') }}" alt="Pemandangan pegunungan hijau — Medilab siap melayani kebutuhan kesehatan Anda" width="1888" height="490" fetchpriority="high">
-        <h1 class="l-hero-title" id="l-hero-title"><span class="l-hero-line">Beragam Solusi Kesehatan</span><span class="l-hero-line">dalam Satu Tempat</span></h1>
-        <p class="l-hero-sub">Jelajahi berbagai pilihan layanan kesehatan Medialys, mulai dari pemeriksaan laboratorium,<br>radiologi, medical check up, hingga layanan medis lainnya sesuai kebutuhan Anda.</p>
+        <img src="{{ $heroImageUrl }}" alt="{{ $heroPlainTitle !== '' ? 'Hero layanan Medilab — ' . $heroPlainTitle : 'Pemandangan pegunungan hijau — Medilab siap melayani kebutuhan kesehatan Anda' }}" width="1888" height="490" fetchpriority="high">
+        <h1 class="l-hero-title" id="l-hero-title">{!! $heroTitleHtml !!}</h1>
+        @if ($heroSubtitle !== '')
+            <p class="l-hero-sub">{!! nl2br(e($heroSubtitle)) !!}</p>
+        @endif
     </section>
 
     {{-- ================= KONTEN: FILTER, PENCARIAN, KARTU ================= --}}
@@ -123,7 +81,7 @@
                 <a class="l-card" @if ($detailUrl) href="{{ $detailUrl }}" @else href="https://wa.me/6288817789981?text={{ rawurlencode('Halo Medilab, saya ingin bertanya tentang layanan ' . $item['name'] . '.') }}" target="_blank" rel="noopener" @endif
                    data-name="{{ $item['name'] }}" data-loc="{{ implode(',', $item['loc']) }}" style="--tint: {{ $item['tint'] }};"
                    aria-label="{{ $detailUrl ? 'Lihat detail layanan ' . $item['name'] : 'Tanya layanan ' . $item['name'] . ' via WhatsApp' }}">
-                    <img src="{{ asset('images/layanan/' . $item['img']) }}" alt="Layanan {{ $item['name'] }} Medilab" width="302" height="372" loading="lazy">
+                    <img src="{{ $item['image_url'] ?: asset('images/layanan/hemodialisa.webp') }}" alt="Layanan {{ $item['name'] }} Medilab" width="302" height="372" loading="lazy">
                     <span class="l-card-fade" aria-hidden="true"></span>
                     <span class="l-tags">
                         @foreach ($item['tags'] as $tag)

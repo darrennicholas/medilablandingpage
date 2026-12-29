@@ -74,11 +74,6 @@ class CmsPageController extends Controller
             'subtitle' => 'Kelola konten halaman Layanan Medilab.',
             'public' => '/layanan',
         ],
-        'dokter' => [
-            'title' => 'Dokter',
-            'subtitle' => 'Kelola konten halaman Dokter Medilab.',
-            'public' => '/dokter',
-        ],
         'artikel' => [
             'title' => 'Artikel & Berita',
             'subtitle' => 'Kelola konten halaman Artikel & Berita Medilab.',

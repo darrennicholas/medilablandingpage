@@ -1,98 +1,28 @@
 @php
-    $doctors = [
-        'kristiyono' => [
-            'big' => 'dr. Kristiyono', 'sub' => '', 'full' => 'dr. Kristiyono',
-            'spec' => 'Umum & ICV', 'spec_long' => 'Dokter Umum & ICV',
-            'str' => 'SK0000040064773', 'years' => '10 Tahun',
-            'photo' => 'kristiyono.png', 'w' => 177, 'h' => 256,
-            'hero' => 'kristiyono-big.webp',
-            'bg' => 'linear-gradient(115deg, #dfe7e6 0%, #8a9a94 45%, #3f4a48 100%)',
-        ],
-        'ernest' => [
-            'big' => 'dr. Ernest', 'sub' => 'Sumito Anggrek, Sp.PD', 'full' => 'dr. Ernest Sumito Anggrek, Sp.PD',
-            'spec' => 'Spesialis Penyakit Dalam', 'spec_long' => 'Spesialis Penyakit Dalam',
-            'str' => 'SK0000040064774', 'years' => '8 Tahun',
-            'photo' => 'ernest.png', 'w' => 156, 'h' => 249,
-            'hero' => null,
-            'bg' => 'linear-gradient(115deg, #e6ecea 0%, #7d9590 45%, #2f3c3a 100%)',
-        ],
-        'andrina' => [
-            'big' => 'dr. Andrina', 'sub' => 'Sophia, Sp.PD', 'full' => 'dr. Andrina Sophia, Sp.PD',
-            'spec' => 'Spesialis Penyakit Dalam', 'spec_long' => 'Spesialis Penyakit Dalam',
-            'str' => 'SK0000040064775', 'years' => '8 Tahun',
-            'photo' => 'andrina.png', 'w' => 171, 'h' => 246,
-            'hero' => null,
-            'bg' => 'linear-gradient(115deg, #efe9e3 0%, #93857a 45%, #3d3632 100%)',
-        ],
-        'komala' => [
-            'big' => 'dr. Komala', 'sub' => 'Dewi, Sp. Rad.', 'full' => 'dr. Komala Dewi, Sp. Rad.',
-            'spec' => 'Spesialis Radiologi', 'spec_long' => 'Spesialis Radiologi',
-            'str' => 'SK0000040064776', 'years' => '12 Tahun',
-            'photo' => 'komala.png', 'w' => 190, 'h' => 249,
-            'hero' => null,
-            'bg' => 'linear-gradient(115deg, #f3e9e6 0%, #a08580 45%, #42332f 100%)',
-        ],
-        'dewi' => [
-            'big' => 'dr. Dewi', 'sub' => 'Yennita, Sp.PK', 'full' => 'dr. Dewi Yennita, Sp.PK',
-            'spec' => 'Spesialis Patologi', 'spec_long' => 'Spesialis Patologi',
-            'str' => 'SK0000040064777', 'years' => '9 Tahun',
-            'photo' => 'dewi.png', 'w' => 158, 'h' => 251,
-            'hero' => null,
-            'bg' => 'linear-gradient(115deg, #eceee7 0%, #8e9786 45%, #363b33 100%)',
-        ],
-        'dhiva' => [
-            'big' => 'dr. Dhiva', 'sub' => 'Lathifa R.', 'full' => 'dr. Dhiva Lathifa R.',
-            'spec' => 'Dokter Umum & P3K', 'spec_long' => 'Dokter Umum & P3K',
-            'str' => 'SK0000040064778', 'years' => '5 Tahun',
-            'photo' => 'dhiva.png', 'w' => 154, 'h' => 250,
-            'hero' => null,
-            'bg' => 'linear-gradient(115deg, #e7ebf0 0%, #7f8c9b 45%, #2f3742 100%)',
-        ],
-    ];
-
-    $slug = request()->route('slug');
-    abort_unless(isset($doctors[$slug]), 404);
-    $doc = $doctors[$slug];
-
-    $recSlugs = $slug === 'kristiyono'
-        ? ['dhiva', 'ernest', 'andrina', 'komala']
-        : array_slice(array_values(array_diff(['kristiyono', 'ernest', 'andrina', 'komala', 'dewi', 'dhiva'], [$slug])), 0, 4);
-
-    $schedule = [
-        ['SENIN', '08.00 - 16.00 WIB'],
-        ['SELASA', '08.00 - 16.00 WIB'],
-        ['RABU', '08.00 - 16.00 WIB'],
-        ['KAMIS', '08.00 - 16.00 WIB'],
-        ['JUMAT', '08.00 - 16.00 WIB'],
-        ['SABTU', '08.00 - 14.00 WIB'],
-        ['MINGGU', 'LIBUR'],
-    ];
-
-    $testimonials = [
-        ['quote' => 'Penjelasan dari dokter mudah dipahami, jadi saya bisa lebih mengerti kondisi kesehatan saya.', 'name' => 'Reza Candika', 'case' => 'Rontgen Tulang Belakang'],
-        ['quote' => 'Dokternya ramah dan komunikatif, jadi saya merasa lebih nyaman selama konsultasi.', 'name' => 'Mario', 'case' => 'Rontgen Ekstremitas'],
-        ['quote' => 'Pelayanannya ramah dan saya merasa didengarkan saat menyampaikan keluhan.', 'name' => 'Abigail', 'case' => 'Rontgen Toraks'],
-    ];
-
-    $faqs = [
-        ['q' => 'Bagaimana cara membuat janji konsultasi dengan dokter?', 'a' => 'Anda dapat menghubungi Medialys melalui WhatsApp atau telepon untuk membuat janji konsultasi dengan dokter pilihan Anda.'],
-        ['q' => 'Apakah saya perlu membuat janji sebelum datang ke klinik?', 'a' => 'Sebaiknya hubungi Medialys terlebih dahulu untuk memastikan jadwal praktik dokter dan ketersediaan layanan konsultasi.'],
-        ['q' => 'Bagaimana cara mengetahui jadwal praktik dokter?', 'a' => 'Jadwal praktik setiap dokter tercantum pada bagian jadwal di halaman profil dokter ini dan dapat berubah sesuai ketentuan klinik.'],
-        ['q' => 'Apakah saya bisa berkonsultasi dengan dokter spesialis secara langsung?', 'a' => 'Bisa. Konsultasi dengan dokter spesialis dapat dilakukan langsung di klinik sesuai jadwal praktik yang tersedia.'],
-        ['q' => 'Apa yang perlu dipersiapkan sebelum konsultasi dengan dokter?', 'a' => 'Siapkan kartu identitas, hasil pemeriksaan sebelumnya (bila ada), serta catatan keluhan atau pertanyaan yang ingin disampaikan kepada dokter.'],
-        ['q' => 'Bagaimana jika saya ingin mengetahui biaya konsultasi?', 'a' => 'Tim Medialys akan menjelaskan rincian biaya konsultasi dan pemeriksaan sebelum Anda memutuskan untuk melakukan kunjungan.'],
-    ];
-
-    $waSchedule = 'https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20membuat%20janji%20konsultasi';
-    $waConsult = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin membuat janji konsultasi dengan ' . $doc['full'] . '.');
+    $doc = $doctor;
+    [$big, $sub] = \App\Http\Controllers\Admin\DokterCmsController::splitName($doc->name);
+    $full = (string) $doc->name;
+    $specLong = (string) ($doc->specialization ?? "");
+    $specBadge = \App\Http\Controllers\Admin\DokterCmsController::badgeSpec($specLong);
+    $str = trim((string) ($doc->sip ?? "")) ?: "-";
+    $years = trim((string) ($doc->years ?? "")) ?: "-";
+    $imageUrl = \App\Http\Controllers\Admin\DokterCmsController::imageUrl($doc->image);
+    $heroUrl = \App\Http\Controllers\Admin\DokterCmsController::imageUrl($doc->hero_image);
+    $bg = trim((string) ($doc->hero_bg ?? "")) ?: \App\Http\Controllers\Admin\DokterCmsController::DEFAULT_HERO_BG;
+    $schedule = \App\Http\Controllers\Admin\DokterCmsController::normalizeSchedules($doc->schedules ?? []);
+    $testimonials = \App\Http\Controllers\Admin\DokterCmsController::normalizeTestimonials($doc->testimonials ?? []);
+    $faqs = \App\Http\Controllers\Admin\DokterCmsController::normalizeFaqs($doc->faqs ?? []);
+    $recs = $recommendations ?? [];
+    $waSchedule = "https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20membuat%20janji%20konsultasi";
+    $waConsult = "https://wa.me/6288817789981?text=" . rawurlencode("Halo Medilab, saya ingin membuat janji konsultasi dengan " . $full . ".");
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $doc['full'] }} — Medilab</title>
-    <meta name="description" content="Profil {{ $doc['full'] }} — {{ $doc['spec_long'] }} di Medilab. Lihat jadwal praktik, ulasan pasien, dan dokter spesialis lainnya.">
+    <title>{{ $full }} — Medilab</title>
+    <meta name="description" content="Profil {{ $full }} — {{ $specLong }} di Medilab. Lihat jadwal praktik, ulasan pasien, dan dokter spesialis lainnya.">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/favicon.png') }}">
@@ -107,12 +37,14 @@
     @include('partials.navbar', ['activeNav' => 'dokter'])
 
     {{-- ================= HERO DOKTER ================= --}}
-    <section class="dd-hero{{ $doc['hero'] ? ' has-photo' : ' is-cutout' }}" aria-labelledby="dd-name" style="--hero-bg: {{ $doc['bg'] }};">
-        @if ($doc['hero'])
-            <img class="dd-hero-img" src="{{ asset('images/dokter/' . $doc['hero']) }}" alt="Foto {{ $doc['full'] }}, {{ $doc['spec_long'] }} Medilab" width="1888" height="912" fetchpriority="high">
+    <section class="dd-hero{{ $heroUrl ? ' has-photo' : ' is-cutout' }}" aria-labelledby="dd-name" style="--hero-bg: {{ $bg }};">
+        @if ($heroUrl)
+            <img class="dd-hero-img" src="{{ $heroUrl }}" alt="Foto {{ $full }}, {{ $specLong }} Medilab" width="1888" height="912" fetchpriority="high">
         @else
             <span class="dd-hero-bg" aria-hidden="true"></span>
-            <img class="dd-hero-cutout" src="{{ asset('images/dokter/' . $doc['photo']) }}" alt="Foto {{ $doc['full'] }}, {{ $doc['spec_long'] }} Medilab" width="{{ $doc['w'] }}" height="{{ $doc['h'] }}" fetchpriority="high">
+            @if ($imageUrl)
+                <img class="dd-hero-cutout" src="{{ $imageUrl }}" alt="Foto {{ $full }}, {{ $specLong }} Medilab" fetchpriority="high">
+            @endif
         @endif
         <span class="dd-hero-shade" aria-hidden="true"></span>
 
@@ -124,35 +56,38 @@
         <div class="dd-badges">
             <span class="dd-badge">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="8.2" cy="11" r="2.1"/><path d="M5.2 16.4c.5-1.3 1.6-2 3-2s2.5.7 3 2M14 10h4.5M14 13.5h3"/></svg>
-                <span>{{ $doc['str'] }}</span>
+                <span>{{ $str }}</span>
             </span>
             <span class="dd-badge-row">
                 <span class="dd-badge">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3v5.5a4 4 0 0 0 8 0V3M8.5 3v4M12.5 3v4M8.5 12.5v1.5a5.5 5.5 0 0 0 11 0v-1.8"/><circle cx="19.5" cy="10.2" r="2"/></svg>
-                    <span>{{ $doc['spec'] }}</span>
+                    <span>{{ $specBadge }}</span>
                 </span>
                 <span class="dd-badge">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 12.5h18"/></svg>
-                    <span>{{ $doc['years'] }}</span>
+                    <span>{{ $years }}</span>
                 </span>
             </span>
         </div>
 
-        <h1 class="dd-name" id="dd-name">{{ $doc['big'] }}@if ($doc['sub'] !== '')<small>{{ $doc['sub'] }}</small>@endif</h1>
+        <h1 class="dd-name" id="dd-name">{{ $big }}@if ($sub !== '')<small>{{ $sub }}</small>@endif</h1>
     </section>
 
     {{-- ================= JADWAL PRAKTIK ================= --}}
     <section class="dd-sched" aria-labelledby="dd-sched-title">
         <p class="dd-label dd-sched-label">JADWAL PRAKTIK</p>
         <h2 class="dd-sched-title" id="dd-sched-title">Lihat jadwal<br>praktik dokter<br>dan pilih waktu<br>konsultasi<br>Anda</h2>
-        <ul class="dd-sched-table" aria-label="Jadwal praktik {{ $doc['full'] }}">
-            @foreach ($schedule as [$day, $time])
-                <li><span class="dd-day">{{ $day }}</span><span class="dd-time">{{ $time }}</span></li>
-            @endforeach
+        <ul class="dd-sched-table" aria-label="Jadwal praktik {{ $full }}">
+            @forelse ($schedule as $s)
+                <li><span class="dd-day">{{ $s['day'] }}</span><span class="dd-time">{{ $s['time'] }}</span></li>
+            @empty
+                <li><span class="dd-day">JADWAL</span><span class="dd-time">Belum tersedia</span></li>
+            @endforelse
         </ul>
     </section>
 
     {{-- ================= TESTIMONI PASIEN ================= --}}
+    @if (count($testimonials))
     <section class="dd-testi" aria-labelledby="dd-testi-title">
         <p class="dd-label dd-testi-label">TESTIMONI PASIEN</p>
         <h2 class="dd-heading dd-testi-title" id="dd-testi-title">Apa Kata <span class="g">Pasien</span> tentang<br><span class="g">Pengalaman</span> Mereka?</h2>
@@ -164,27 +99,30 @@
                     <blockquote>{{ $t['quote'] }}</blockquote>
                     <figcaption>
                         <span class="dd-testi-name">{{ $t['name'] }}</span>
-                        <span class="dd-testi-case">{{ $t['case'] }}</span>
+                        <span class="dd-testi-case">{{ $t['service'] }}</span>
                     </figcaption>
                 </figure>
             @endforeach
         </div>
     </section>
+    @endif
 
     {{-- ================= REKOMENDASI TENAGA PROFESIONAL ================= --}}
+    @if (count($recs))
     <section class="dd-rec" aria-labelledby="dd-rec-title">
         <p class="dd-label dd-rec-label">REKOMENDASI TENAGA PROFESIONAL</p>
         <h2 class="dd-heading dd-rec-title" id="dd-rec-title">Temukan <span class="g">Dokter</span><br><span class="g">Spesialis Lainnya</span></h2>
         <p class="dd-desc dd-rec-desc">Kenali dokter Medialys lainnya dengan bidang<br>spesialisasi serupa untuk menemukan pilihan konsultasi<br>yang sesuai dengan kebutuhan Anda.</p>
         <div class="dd-rec-grid" data-reveal>
-            @foreach ($recSlugs as $rs)
-                @php($r = $doctors[$rs])
-                <a class="dd-rec-card" href="{{ url('/dokter/' . $rs) }}" aria-label="Lihat profil {{ $r['full'] }} — {{ $r['spec_long'] }}">
+            @foreach ($recs as $r)
+                <a class="dd-rec-card" href="{{ $r['url'] }}" aria-label="Lihat profil {{ $r['name'] }} — {{ $r['spec'] }}">
                     <span class="dd-rec-fade" aria-hidden="true"></span>
-                    <img class="dd-rec-photo" src="{{ asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
+                    @if ($r['image_url'])
+                        <img class="dd-rec-photo" src="{{ $r['image_url'] }}" alt="Foto {{ $r['name'] }}" loading="lazy">
+                    @endif
                     <span class="dd-rec-body">
                         <span class="dd-rec-name">{{ $r['big'] }}@if ($r['sub'] !== '')<small>{{ $r['sub'] }}</small>@endif</span>
-                        <span class="dd-rec-spec">{{ $r['spec_long'] }}</span>
+                        <span class="dd-rec-spec">{{ $r['spec'] }}</span>
                     </span>
                     <span class="dd-rec-btn" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
@@ -193,8 +131,10 @@
             @endforeach
         </div>
     </section>
+    @endif
 
     {{-- ================= FAQ ================= --}}
+    @if (count($faqs))
     <section class="dd-faq" aria-labelledby="dd-faq-title">
         <p class="dd-label dd-faq-label">FAQ</p>
         <h2 class="dd-heading dd-faq-title" id="dd-faq-title">Ada yang Ingin<br>Anda <span class="g">Ketahui?</span></h2>
@@ -202,19 +142,20 @@
 
         <div class="dd-faq-list" id="dd-faq-list" data-reveal>
             @foreach ($faqs as $i => $f)
-                @php($open = $i === 1)
+                @php($open = $i === (count($faqs) > 1 ? 1 : 0))
                 <div class="dd-faq-item{{ $open ? ' is-open' : '' }}">
                     <button class="dd-faq-q" type="button" id="dd-faq-q-{{ $i + 1 }}" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="dd-faq-a-{{ $i + 1 }}">
                         <span class="dd-faq-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="dd-faq-txt">{{ $f['q'] }}</span>
+                        <span class="dd-faq-txt">{{ $f['question'] }}</span>
                     </button>
                     <div class="dd-faq-a" id="dd-faq-a-{{ $i + 1 }}" role="region" aria-labelledby="dd-faq-q-{{ $i + 1 }}" @if (!$open) hidden @endif>
-                        <p>{{ $f['a'] }}</p>
+                        <p>{{ $f['answer'] }}</p>
                     </div>
                 </div>
             @endforeach
         </div>
     </section>
+    @endif
 
     {{-- ================= CTA BANNER ================= --}}
     <section class="dd-cta" aria-label="Peduli kesehatan Anda — +62 888 1778 9981" data-reveal>

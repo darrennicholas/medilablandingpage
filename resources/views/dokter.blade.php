@@ -15,39 +15,12 @@
 <body class="dokter-body">
 @php
     $waSchedule = 'https://wa.me/6288817789981?text=Halo%20Medilab%2C%20saya%20ingin%20membuat%20janji%20konsultasi';
-    $filters = ['Semua', 'Cempaka Putih', 'Lampung', 'Pekalongan'];
-    $dokter = [
-        [
-            'slug' => 'kristiyono', 'img' => 'kristiyono.png', 'w' => 177, 'h' => 256,
-            'big' => 'dr. Kristiyono', 'sub' => '', 'spec' => 'Dokter Umum & ICV',
-            'full' => 'dr. Kristiyono', 'loc' => ['Cempaka Putih'],
-        ],
-        [
-            'slug' => 'ernest', 'img' => 'ernest.png', 'w' => 156, 'h' => 249,
-            'big' => 'dr. Ernest', 'sub' => 'Sumito Anggrek, Sp.PD', 'spec' => 'Spesialis Penyakit Dalam',
-            'full' => 'dr. Ernest Sumito Anggrek, Sp.PD', 'loc' => ['Cempaka Putih'],
-        ],
-        [
-            'slug' => 'andrina', 'img' => 'andrina.png', 'w' => 171, 'h' => 246,
-            'big' => 'dr. Andrina', 'sub' => 'Sophia, Sp.PD', 'spec' => 'Spesialis Penyakit Dalam',
-            'full' => 'dr. Andrina Sophia, Sp.PD', 'loc' => ['Cempaka Putih'],
-        ],
-        [
-            'slug' => 'komala', 'img' => 'komala.png', 'w' => 190, 'h' => 249,
-            'big' => 'dr. Komala', 'sub' => 'Dewi, Sp. Rad.', 'spec' => 'Spesialis Radiologi',
-            'full' => 'dr. Komala Dewi, Sp. Rad.', 'loc' => ['Cempaka Putih'],
-        ],
-        [
-            'slug' => 'dewi', 'img' => 'dewi.png', 'w' => 158, 'h' => 251,
-            'big' => 'dr. Dewi', 'sub' => 'Yennita, Sp.PK', 'spec' => 'Spesialis Patologi',
-            'full' => 'dr. Dewi Yennita, Sp.PK', 'loc' => ['Cempaka Putih'],
-        ],
-        [
-            'slug' => 'dhiva', 'img' => 'dhiva.png', 'w' => 154, 'h' => 250,
-            'big' => 'dr. Dhiva', 'sub' => 'Lathifa R.', 'spec' => 'Dokter Umum & P3K',
-            'full' => 'dr. Dhiva Lathifa R.', 'loc' => ['Cempaka Putih'],
-        ],
-    ];
+    $filters = array_merge(['Semua'], \App\Http\Controllers\Admin\DokterCmsController::LOCATIONS);
+    $dokterHero = $dokterHero ?? new \App\Models\DokterHeroSection(\App\Http\Controllers\Admin\DokterHeroController::DEFAULTS);
+    $heroTitleHtml = \App\Http\Controllers\Admin\DokterCmsController::cleanHtml((string) ($dokterHero->title ?? ''));
+    $heroSubtitle = trim((string) ($dokterHero->subtitle ?? ''));
+    $heroImageUrl = \App\Http\Controllers\Admin\DokterHeroController::imageUrl($dokterHero->image ?: \App\Http\Controllers\Admin\DokterHeroController::DEFAULTS['image']);
+    $doctors = $doctors ?? collect();
 @endphp
 
 <div class="dpage" id="dokter-page">
@@ -56,9 +29,9 @@
 
     {{-- ================= HERO ================= --}}
     <section class="d-hero" aria-labelledby="d-hero-title">
-        <img src="{{ asset('images/layanan/hero.webp') }}" alt="Pemandangan pegunungan hijau — Medilab siap melayani kebutuhan kesehatan Anda" width="1888" height="490" fetchpriority="high">
-        <h1 class="d-hero-title" id="d-hero-title"><span class="d-hero-line">Beragam Solusi Kesehatan</span><span class="d-hero-line">dalam Satu Tempat</span></h1>
-        <p class="d-hero-sub">Jelajahi berbagai pilihan layanan kesehatan Medialys, mulai dari pemeriksaan laboratorium,<br>radiologi, medical check up, hingga layanan medis lainnya sesuai kebutuhan Anda.</p>
+        <img src="{{ $heroImageUrl }}" alt="{{ trim(strip_tags($heroTitleHtml)) }} — Medilab" width="1888" height="490" fetchpriority="high">
+        <h1 class="d-hero-title" id="d-hero-title">{!! $heroTitleHtml !!}</h1>
+        <p class="d-hero-sub">{!! nl2br(e($heroSubtitle)) !!}</p>
     </section>
 
     {{-- ================= KONTEN: FILTER, PENCARIAN, KARTU DOKTER ================= --}}
@@ -78,15 +51,23 @@
         </form>
 
         <div class="d-grid" id="d-grid" data-reveal>
-            @foreach ($dokter as $doc)
-                <a class="d-card" href="{{ url('/dokter/' . $doc['slug']) }}"
-                   data-name="{{ $doc['full'] }} {{ $doc['spec'] }}" data-loc="{{ implode(',', $doc['loc']) }}"
-                   aria-label="Lihat profil {{ $doc['full'] }} — {{ $doc['spec'] }}">
+            @foreach ($doctors as $doc)
+                @php
+                    [$big, $sub] = \App\Http\Controllers\Admin\DokterCmsController::splitName($doc->name);
+                    $spec = (string) ($doc->specialization ?? '');
+                    $docLocations = is_array($doc->locations) ? array_values($doc->locations) : [];
+                    $docImage = \App\Http\Controllers\Admin\DokterCmsController::imageUrl($doc->image);
+                @endphp
+                <a class="d-card" href="{{ url('/dokter/' . $doc->slug) }}"
+                   data-name="{{ $doc->name }} {{ $spec }}" data-loc="{{ implode(',', $docLocations) }}"
+                   aria-label="Lihat profil {{ $doc->name }} — {{ $spec }}">
                     <span class="d-card-panel" aria-hidden="true"></span>
-                    <img class="d-card-photo" src="{{ asset('images/dokter/' . $doc['img']) }}" alt="Foto {{ $doc['full'] }} — {{ $doc['spec'] }}" width="{{ $doc['w'] }}" height="{{ $doc['h'] }}" loading="lazy">
+                    @if ($docImage)
+                        <img class="d-card-photo" src="{{ $docImage }}" alt="Foto {{ $doc->name }} — {{ $spec }}" loading="lazy">
+                    @endif
                     <span class="d-card-body">
-                        <span class="d-card-name">{{ $doc['big'] }}@if ($doc['sub'] !== '')<small>{{ $doc['sub'] }}</small>@endif</span>
-                        <span class="d-card-spec">{{ $doc['spec'] }}</span>
+                        <span class="d-card-name">{{ $big }}@if ($sub !== '')<small>{{ $sub }}</small>@endif</span>
+                        <span class="d-card-spec">{{ $spec }}</span>
                     </span>
                     <span class="d-card-btn" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>

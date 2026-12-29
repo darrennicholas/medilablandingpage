@@ -23,6 +23,29 @@
 
     $waKatalog = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin melihat katalog layanan MCU.');
 @endphp
+@php
+    $detailItem = $layananItem ?? \App\Http\Controllers\Admin\LayananCmsController::publicBySlug('mcu');
+    $detailJenis = \App\Http\Controllers\Admin\LayananCmsController::normalizeJenis($detailItem->jenis ?? []);
+    $accordion = array_values(array_map(fn ($j) => ['t' => (string) ($j['name'] ?? ''), 'a' => (string) ($j['description'] ?? '')], $detailJenis));
+    $jenisTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->jenis_title ?? ''));
+    $jenisSubtitle = trim((string) ($detailItem->jenis_subtitle ?? ''));
+    $jenisImageUrl = ! empty($detailJenis[0]['image']) ? \App\Http\Controllers\Admin\LayananCmsController::imageUrl($detailJenis[0]['image']) : null;
+    $jenisImageUrls = array_map(fn ($j) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($j['image'] ?? ''), $detailJenis);
+    $supportTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->support_title ?? ''));
+    $supportSubtitle = trim((string) ($detailItem->support_subtitle ?? ''));
+    $supportData = \App\Http\Controllers\Admin\LayananCmsController::normalizeSupport($detailItem->support ?? null);
+    $supportImageUrls = array_map(fn ($p) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($p), $supportData['images']);
+    $supportCards = $supportData['cards'];
+    $detailDocs = \App\Http\Controllers\Admin\LayananCmsController::normalizeDoctors($detailItem->doctors ?? []);
+    foreach (\App\Support\DokterCatalog::all() as $d) {
+        if (! isset($doctors[$d['slug']])) {
+            $doctors[$d['slug']] = ['big' => $d['big'], 'sub' => $d['sub'], 'full' => $d['full'], 'spec' => $d['spec'], 'photo' => basename((string) $d['image']), 'photo_url' => $d['image_url'], 'w' => $d['w'], 'h' => $d['h']];
+        }
+    }
+    $docSlugs = array_values(array_filter(array_map(fn ($d) => (string) ($d['slug'] ?? ''), $detailDocs), fn ($s) => isset($doctors[$s])));
+    $detailFaqs = \App\Http\Controllers\Admin\LayananCmsController::normalizeFaqs($detailItem->faqs ?? []);
+    $faqs = array_map(fn ($f) => ['q' => (string) ($f['question'] ?? ''), 'a' => (string) ($f['answer'] ?? '')], $detailFaqs);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -53,8 +76,8 @@
     {{-- ================= SOLUSI KESEHATAN ================= --}}
     <section class="mc-s1" aria-labelledby="mc-s1-title">
         <p class="mc-label mc-s1-label">JENIS PEMERIKSAAN MCU</p>
-        <h2 class="mc-heading mc-s1-title" id="mc-s1-title"><span class="g">Solusi Kesehatan</span> untuk<br>Setiap <span class="g">Kebutuhan</span> Anda</h2>
-        <p class="mc-desc mc-s1-desc">Temukan berbagai layanan kesehatan Medialys yang dirancang untuk<br>mendukung kebutuhan pemeriksaan, konsultasi, hingga perawatan Anda.</p>
+        <h2 class="mc-heading mc-s1-title" id="mc-s1-title">{!! $jenisTitleHtml !!}</h2>
+        <p class="mc-desc mc-s1-desc">{!! nl2br(e($jenisSubtitle)) !!}</p>
 
         <figure class="mc-xray">
             <img src="{{ asset('images/mcu/xray.webp') }}" alt="Deretan hasil foto rontgen pemeriksaan MCU" width="323" height="625" loading="lazy">
@@ -62,7 +85,7 @@
 
         <div class="mc-acc" id="mc-acc">
             @foreach ($accordion as $i => $item)
-                <div class="mc-acc-item">
+                <div class="mc-acc-item" data-open-img="{{ $jenisImageUrls[$i] ?? '' }}">
                     <button class="mc-acc-head" type="button" id="mc-acc-h-{{ $i }}" aria-expanded="false" aria-controls="mc-acc-b-{{ $i }}">
                         <span class="mc-acc-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="mc-acc-title">{{ $item['t'] }}</span>
@@ -79,25 +102,25 @@
     {{-- ================= PENGALAMAN KAMI / BENTO ================= --}}
     <section class="mc-exp" aria-labelledby="mc-exp-title">
         <p class="mc-label mc-exp-label">PENGALAMAN KAMI</p>
-        <h2 class="mc-heading mc-exp-title" id="mc-exp-title"><span class="g">Dipercaya</span><br>Berbagai<br><span class="g">Perusahaan</span><br>untuk Layanan<br><span class="g">MCU</span></h2>
+        <h2 class="mc-heading mc-exp-title" id="mc-exp-title">{!! $supportTitleHtml !!}</h2>
 
         <div class="mc-bento" data-reveal>
             <figure class="mc-tile mc-tile-a">
-                <img src="{{ asset('images/mcu/tenaga.webp') }}" alt="Tenaga medis Medilab menyiapkan peralatan Medical Check Up" width="269" height="356" loading="lazy" style="object-position: 55% 40%;">
+                <img src="{{ $supportImageUrls[0] ?: asset('images/mcu/tenaga.webp') }}" alt="Tenaga medis Medilab menyiapkan peralatan Medical Check Up" width="269" height="356" loading="lazy" style="object-position: 55% 40%;">
             </figure>
             <div class="mc-tile mc-tile-b">
-                <h3>Rekam Jejak</h3>
-                <p>Kami telah menyelenggarakan layanan Medical Check Up bagi ribuan perusahaan di Indonesia sebagai bagian dari upaya meningkatkan kesehatan tenaga kerja.</p>
+                <h3>{!! nl2br(e($supportCards[0]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[0]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="mc-tile mc-tile-c">
-                <img src="{{ asset('images/mcu/darah.webp') }}" alt="Petugas medis mengambil sampel darah pasien untuk pemeriksaan MCU" width="269" height="617" loading="lazy" style="object-position: 56% 50%;">
+                <img src="{{ $supportImageUrls[1] ?: asset('images/mcu/darah.webp') }}" alt="Petugas medis mengambil sampel darah pasien untuk pemeriksaan MCU" width="269" height="617" loading="lazy" style="object-position: 56% 50%;">
             </figure>
             <div class="mc-tile mc-tile-d">
-                <h3>Layanan untuk<br>Perusahaan</h3>
-                <p>Mulai dari pemeriksaan kesehatan tenaga kerja rutin hingga MCU di lokasi perusahaan, kami siap membantu memenuhi kebutuhan tenaga kerja sesuai dengan kebutuhan bisnis Anda.</p>
+                <h3>{!! nl2br(e($supportCards[1]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[1]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="mc-tile mc-tile-e">
-                <img src="{{ asset('images/mcu/tensi.webp') }}" alt="Dokter memeriksa tekanan darah pasien saat Medical Check Up" width="269" height="356" loading="lazy" style="object-position: 50% 50%;">
+                <img src="{{ $supportImageUrls[2] ?: asset('images/mcu/tensi.webp') }}" alt="Dokter memeriksa tekanan darah pasien saat Medical Check Up" width="269" height="356" loading="lazy" style="object-position: 50% 50%;">
             </figure>
         </div>
     </section>
@@ -113,7 +136,7 @@
                 @php($r = $doctors[$ds])
                 <a class="mc-dcard" href="{{ url('/dokter/' . $ds) }}" aria-label="Lihat profil {{ $r['full'] }} — {{ $r['spec'] }}">
                     <span class="mc-dcard-fade" aria-hidden="true"></span>
-                    <img class="mc-dcard-photo" src="{{ asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
+                    <img class="mc-dcard-photo" src="{{ $r['photo_url'] ?? asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
                     <span class="mc-dcard-body">
                         <span class="mc-dcard-name">{{ $r['big'] }}@if ($r['sub'] !== '')<small>{{ $r['sub'] }}</small>@endif</span>
                         <span class="mc-dcard-spec">{{ $r['spec'] }}</span>

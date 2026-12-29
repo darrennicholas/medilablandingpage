@@ -21,6 +21,29 @@
 
     $waKatalog = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin mengatur jadwal konsultasi.');
 @endphp
+@php
+    $detailItem = $layananItem ?? \App\Http\Controllers\Admin\LayananCmsController::publicBySlug('konsultasi');
+    $detailJenis = \App\Http\Controllers\Admin\LayananCmsController::normalizeJenis($detailItem->jenis ?? []);
+    $accordion = array_values(array_map(fn ($j) => ['t' => (string) ($j['name'] ?? ''), 'a' => (string) ($j['description'] ?? '')], $detailJenis));
+    $jenisTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->jenis_title ?? ''));
+    $jenisSubtitle = trim((string) ($detailItem->jenis_subtitle ?? ''));
+    $jenisImageUrl = ! empty($detailJenis[0]['image']) ? \App\Http\Controllers\Admin\LayananCmsController::imageUrl($detailJenis[0]['image']) : null;
+    $jenisImageUrls = array_map(fn ($j) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($j['image'] ?? ''), $detailJenis);
+    $supportTitleHtml = \App\Http\Controllers\Admin\LayananCmsController::cleanHtml((string) ($detailItem->support_title ?? ''));
+    $supportSubtitle = trim((string) ($detailItem->support_subtitle ?? ''));
+    $supportData = \App\Http\Controllers\Admin\LayananCmsController::normalizeSupport($detailItem->support ?? null);
+    $supportImageUrls = array_map(fn ($p) => \App\Http\Controllers\Admin\LayananCmsController::imageUrl($p), $supportData['images']);
+    $supportCards = $supportData['cards'];
+    $detailDocs = \App\Http\Controllers\Admin\LayananCmsController::normalizeDoctors($detailItem->doctors ?? []);
+    foreach (\App\Support\DokterCatalog::all() as $d) {
+        if (! isset($doctors[$d['slug']])) {
+            $doctors[$d['slug']] = ['big' => $d['big'], 'sub' => $d['sub'], 'full' => $d['full'], 'spec' => $d['spec'], 'photo' => basename((string) $d['image']), 'photo_url' => $d['image_url'], 'w' => $d['w'], 'h' => $d['h']];
+        }
+    }
+    $docSlugs = array_values(array_filter(array_map(fn ($d) => (string) ($d['slug'] ?? ''), $detailDocs), fn ($s) => isset($doctors[$s])));
+    $detailFaqs = \App\Http\Controllers\Admin\LayananCmsController::normalizeFaqs($detailItem->faqs ?? []);
+    $faqs = array_map(fn ($f) => ['q' => (string) ($f['question'] ?? ''), 'a' => (string) ($f['answer'] ?? '')], $detailFaqs);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -51,8 +74,8 @@
     {{-- ================= SOLUSI KESEHATAN ================= --}}
     <section class="kn-s1" aria-labelledby="kn-s1-title">
         <p class="kn-label kn-s1-label">JENIS KONSULTASI</p>
-        <h2 class="kn-heading kn-s1-title" id="kn-s1-title"><span class="g">Solusi Kesehatan</span> untuk<br>Setiap <span class="g">Kebutuhan</span> Anda</h2>
-        <p class="kn-desc kn-s1-desc">Temukan berbagai layanan kesehatan Medialys yang dirancang untuk<br>mendukung kebutuhan pemeriksaan, konsultasi, hingga perawatan Anda.</p>
+        <h2 class="kn-heading kn-s1-title" id="kn-s1-title">{!! $jenisTitleHtml !!}</h2>
+        <p class="kn-desc kn-s1-desc">{!! nl2br(e($jenisSubtitle)) !!}</p>
 
         <figure class="kn-xray">
             <img src="{{ asset('images/konsultasi/xray.webp') }}" alt="Hasil foto rontgen pemeriksaan kesehatan" width="323" height="375" loading="lazy">
@@ -60,7 +83,7 @@
 
         <div class="kn-acc" id="kn-acc">
             @foreach ($accordion as $i => $item)
-                <div class="kn-acc-item">
+                <div class="kn-acc-item" data-open-img="{{ $jenisImageUrls[$i] ?? '' }}">
                     <button class="kn-acc-head" type="button" id="kn-acc-h-{{ $i }}" aria-expanded="false" aria-controls="kn-acc-b-{{ $i }}">
                         <span class="kn-acc-no">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="kn-acc-title">{{ $item['t'] }}</span>
@@ -77,25 +100,25 @@
     {{-- ================= BENTO ================= --}}
     <section class="kn-exp" aria-labelledby="kn-exp-title">
         <p class="kn-label kn-exp-label">LOREM IPSUM</p>
-        <h2 class="kn-heading kn-exp-title" id="kn-exp-title">Lorem <span class="g">ipsum</span><br>dolor sit amet,<br><span class="g">consectetur</span><br>adipiscing elit,</h2>
+        <h2 class="kn-heading kn-exp-title" id="kn-exp-title">{!! $supportTitleHtml !!}</h2>
 
         <div class="kn-bento" data-reveal>
             <figure class="kn-tile kn-tile-a">
-                <img src="{{ asset('images/konsultasi/tenaga.webp') }}" alt="Tenaga medis Medilab menyiapkan peralatan kesehatan" width="269" height="356" loading="lazy">
+                <img src="{{ $supportImageUrls[0] ?: asset('images/konsultasi/tenaga.webp') }}" alt="Tenaga medis Medilab menyiapkan peralatan kesehatan" width="269" height="356" loading="lazy">
             </figure>
             <div class="kn-tile kn-tile-b">
-                <h3>Lorem ipsum dolor<br>sit amet</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt</p>
+                <h3>{!! nl2br(e($supportCards[0]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[0]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="kn-tile kn-tile-c">
-                <img src="{{ asset('images/konsultasi/suntik.webp') }}" alt="Petugas medis memberikan suntikan kepada pasien" width="269" height="617" loading="lazy">
+                <img src="{{ $supportImageUrls[1] ?: asset('images/konsultasi/suntik.webp') }}" alt="Petugas medis memberikan suntikan kepada pasien" width="269" height="617" loading="lazy">
             </figure>
             <div class="kn-tile kn-tile-d">
-                <h3>Lorem ipsum dolor<br>sit amet</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt</p>
+                <h3>{!! nl2br(e($supportCards[1]['title'] ?? '')) !!}</h3>
+                <p>{{ $supportCards[1]['subtitle'] ?? '' }}</p>
             </div>
             <figure class="kn-tile kn-tile-e">
-                <img src="{{ asset('images/konsultasi/vaksin.webp') }}" alt="Dokter memberikan vaksinasi di lengan pasien" width="269" height="356" loading="lazy">
+                <img src="{{ $supportImageUrls[2] ?: asset('images/konsultasi/vaksin.webp') }}" alt="Dokter memberikan vaksinasi di lengan pasien" width="269" height="356" loading="lazy">
             </figure>
         </div>
     </section>
@@ -111,7 +134,7 @@
                 @php($r = $doctors[$ds])
                 <a class="kn-dcard" href="{{ url('/dokter/' . $ds) }}" aria-label="Lihat profil {{ $r['full'] }} — {{ $r['spec'] }}">
                     <span class="kn-dcard-fade" aria-hidden="true"></span>
-                    <img class="kn-dcard-photo" src="{{ asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
+                    <img class="kn-dcard-photo" src="{{ $r['photo_url'] ?? asset('images/dokter/' . $r['photo']) }}" alt="Foto {{ $r['full'] }}" width="{{ $r['w'] }}" height="{{ $r['h'] }}" loading="lazy">
                     <span class="kn-dcard-body">
                         <span class="kn-dcard-name">{{ $r['big'] }}@if ($r['sub'] !== '')<small>{{ $r['sub'] }}</small>@endif</span>
                         <span class="kn-dcard-spec">{{ $r['spec'] }}</span>

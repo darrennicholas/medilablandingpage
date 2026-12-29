@@ -33,6 +33,10 @@ class DatabaseSeeder extends Seeder
             TentangFasilitasSeeder::class,
             TentangCabangSeeder::class,
             TentangSertifikatSeeder::class,
+            LayananItemSeeder::class,
+            LayananHeroSeeder::class,
+            DokterItemSeeder::class,
+            DokterHeroSeeder::class,
         ]);
     }
 }
