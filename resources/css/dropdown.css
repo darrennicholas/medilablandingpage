@@ -162,6 +162,60 @@
     overflow-wrap: anywhere;
 }
 
+/* Opsi dengan contoh gambar (thumbnail) di bawah judul. */
+.gdd-menu.gdd-menu-media {
+    min-width: 300px;
+}
+
+.gdd-option-has-media {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
+}
+
+.gdd-option-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+.gdd-option-media {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.gdd-option-media img {
+    flex: none;
+    display: block;
+    width: 96px;
+    height: 56px;
+    border: 1px solid #d6e7dd;
+    border-radius: 7px;
+    background: #eef6f1;
+    object-fit: cover;
+}
+
+.gdd-option-meta {
+    min-width: 0;
+    color: #6f8678;
+    font-size: 11.5px;
+    line-height: 1.45;
+    font-weight: 500;
+}
+
+.gdd-option.is-selected .gdd-option-meta {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.gdd-option.is-selected .gdd-option-media img {
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
 .gdd-check {
     flex: none;
     width: 15px;

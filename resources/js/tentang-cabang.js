@@ -335,9 +335,7 @@
             form.addEventListener('submit', (e) => {
                 syncTitle();
                 if (typeof window.admShowLoading === 'function') {
-                    window.admShowLoading(e.submitter?.value === 'publish'
-                        ? 'Menyimpan & mempublikasikan cabang klinik ke website utama...'
-                        : 'Menyimpan cabang klinik sebagai draft...');
+                    window.admShowLoading();
                 }
             });
         }
@@ -440,9 +438,7 @@
                 return;
             }
             if (typeof window.admShowLoading === 'function') {
-                window.admShowLoading(e.submitter?.value === 'publish'
-                    ? 'Menyimpan & mempublikasikan cabang klinik ke website utama...'
-                    : 'Menyimpan cabang klinik sebagai draft...');
+                window.admShowLoading();
             }
         });
     }

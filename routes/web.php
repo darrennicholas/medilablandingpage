@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\ArtikelBeritaController;
+use App\Http\Controllers\Admin\ArtikelDaftarController;
+use App\Http\Controllers\Admin\ArtikelHeroController;
+use App\Http\Controllers\Admin\ArtikelSorotanController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -109,9 +112,18 @@ foreach ([
         ]);
     })->name('layanan.' . $detailSlug);
 }
-Route::view('/artikel', 'artikel')->name('artikel');
+Route::get('/artikel', function () {
+    return view('artikel', [
+        'artikelHero' => ArtikelHeroController::publicSection(),
+        'artikelSorotan' => ArtikelSorotanController::publicSection(),
+        'artikelList' => ArtikelDaftarController::publicSection(),
+    ]);
+})->name('artikel');
 Route::get('/artikel/{slug}', function (string $slug) {
-    return view('artikel-detail', ['slug' => $slug]);
+    return view('artikel-detail', [
+        'slug' => $slug,
+        'artikelDetail' => ArtikelDaftarController::publicDetail($slug),
+    ]);
 })->name('artikel.detail');
 Route::get('/dokter', function () {
     $dokterHero = DokterHeroController::publicSection();
@@ -197,6 +209,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/beranda/artikel-berita', [ArtikelBeritaController::class, 'edit'])->name('artikel-berita');
         Route::post('/beranda/artikel-berita', [ArtikelBeritaController::class, 'save'])->name('artikel-berita.save');
+
+        Route::get('/artikel-berita/hero-banner', [ArtikelHeroController::class, 'edit'])->name('artikel.hero');
+        Route::post('/artikel-berita/hero-banner', [ArtikelHeroController::class, 'save'])->name('artikel.hero.save');
+        Route::get('/artikel-berita/sorotan', [ArtikelSorotanController::class, 'edit'])->name('artikel.sorotan');
+        Route::post('/artikel-berita/sorotan', [ArtikelSorotanController::class, 'save'])->name('artikel.sorotan.save');
+        Route::get('/artikel-berita/daftar-artikel', [ArtikelDaftarController::class, 'edit'])->name('artikel.daftar');
+        Route::post('/artikel-berita/daftar-artikel', [ArtikelDaftarController::class, 'save'])->name('artikel.daftar.save');
+        Route::get('/artikel-berita/daftar-artikel/{artikel}/edit', [ArtikelDaftarController::class, 'editItem'])->name('artikel.daftar.edit');
+        Route::post('/artikel-berita/daftar-artikel/{artikel}', [ArtikelDaftarController::class, 'updateItem'])->name('artikel.daftar.update');
 
         Route::get('/beranda/paket-promo', [PaketPromoController::class, 'index'])->name('paket-promo');
         Route::post('/beranda/paket-promo', [PaketPromoController::class, 'saveSection'])->name('paket-promo.save');

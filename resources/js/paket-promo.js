@@ -530,11 +530,8 @@
                 toast('Judul promo wajib diisi.');
                 return;
             }
-            const loading = document.getElementById('admLoading');
-            const label = document.getElementById('admLoadingLabel');
-            if (loading) {
-                if (label) label.textContent = e.submitter?.value === 'publish' ? 'Menyimpan & mempublikasikan ke website utama...' : 'Menyimpan sebagai draft di admin panel...';
-                loading.hidden = false;
+            if (typeof window.admShowLoading === 'function') {
+                window.admShowLoading();
             }
         });
     }

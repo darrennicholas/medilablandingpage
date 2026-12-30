@@ -72,6 +72,12 @@ body.at-modal-open {
     white-space: nowrap;
 }
 
+.at-hero-title br { display: block; }
+
+.js .at-hero-title {
+    animation: hero-text-in 1s cubic-bezier(0.22, 0.61, 0.36, 1) 0.08s backwards;
+}
+
 .at-hero-line {
     display: block;
 }
@@ -945,6 +951,7 @@ body.at-modal-open {
         transition: none;
     }
 
+    .js .at-hero-title,
     .js .at-hero-line,
     .js .at-hero-sub,
     .js .at-sub,

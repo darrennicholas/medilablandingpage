@@ -105,13 +105,14 @@ body.ad-page-body {
     position: absolute;
     left: 333px;
     top: 1026px;
+    width: 760px;
     margin: 0;
     font-size: 45.5px;
     line-height: 53px;
     font-weight: 500;
     letter-spacing: -0.2px;
     color: #353535;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .ad-date {

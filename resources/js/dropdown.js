@@ -96,6 +96,8 @@
         const buildMenu = () => {
             menu.innerHTML = '';
             instance.options = [];
+            let hasMedia = false;
+            const checkSvg = '<svg class="gdd-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg>';
             [...select.options].forEach((option, index) => {
                 if (option.disabled && option.value === '') return;
                 if (option.disabled) return;
@@ -107,14 +109,41 @@
                 const text = document.createElement('span');
                 text.className = 'gdd-option-text';
                 text.textContent = escapeText(option.textContent.trim());
-                li.appendChild(text);
-                li.insertAdjacentHTML('beforeend', '<svg class="gdd-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg>');
+                const image = option.dataset.image || '';
+                if (image) {
+                    hasMedia = true;
+                    li.classList.add('gdd-option-has-media');
+                    const head = document.createElement('span');
+                    head.className = 'gdd-option-head';
+                    head.appendChild(text);
+                    head.insertAdjacentHTML('beforeend', checkSvg);
+                    li.appendChild(head);
+                    const media = document.createElement('span');
+                    media.className = 'gdd-option-media';
+                    const img = document.createElement('img');
+                    img.src = image;
+                    img.alt = '';
+                    img.loading = 'lazy';
+                    media.appendChild(img);
+                    const meta = option.dataset.meta || '';
+                    if (meta) {
+                        const metaEl = document.createElement('span');
+                        metaEl.className = 'gdd-option-meta';
+                        metaEl.textContent = meta;
+                        media.appendChild(metaEl);
+                    }
+                    li.appendChild(media);
+                } else {
+                    li.appendChild(text);
+                    li.insertAdjacentHTML('beforeend', checkSvg);
+                }
                 const selected = option.value === select.value;
                 li.classList.toggle('is-selected', selected);
                 li.setAttribute('aria-selected', selected ? 'true' : 'false');
                 menu.appendChild(li);
                 instance.options.push(li);
             });
+            menu.classList.toggle('gdd-menu-media', hasMedia);
         };
 
         const highlight = (index) => {

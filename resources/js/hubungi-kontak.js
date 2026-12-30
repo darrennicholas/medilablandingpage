@@ -470,9 +470,7 @@
     form?.addEventListener('submit', (e) => {
         syncHeading();
         if (typeof window.admShowLoading === 'function') {
-            window.admShowLoading(e.submitter?.value === 'publish'
-                ? 'Menyimpan & mempublikasikan informasi kontak ke website utama...'
-                : 'Menyimpan informasi kontak sebagai draft...');
+            window.admShowLoading();
         }
     });
 

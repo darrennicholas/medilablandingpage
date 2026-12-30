@@ -89,9 +89,7 @@
     form?.addEventListener('submit', (e) => {
         syncHeading();
         if (typeof window.admShowLoading === 'function') {
-            window.admShowLoading(e.submitter?.value === 'publish'
-                ? 'Menyimpan & mempublikasikan kirim pertanyaan ke website utama...'
-                : 'Menyimpan kirim pertanyaan sebagai draft...');
+            window.admShowLoading();
         }
     });
 

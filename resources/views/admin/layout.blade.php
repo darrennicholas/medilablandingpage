@@ -3,11 +3,18 @@
     $adminName = $adminUser->name ?? 'Admin';
     $adminEmail = $adminUser->email ?? 'admin@medilab.com';
     $adminInitial = mb_strtoupper(mb_substr($adminName, 0, 1));
-    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*', 'admin.tentang.*', 'admin.layanan.*', 'admin.dokter.*', 'admin.hubungi.*', 'admin.module');
+    $isCmsPage = request()->routeIs('admin.hero-banner', 'admin.tentang-kami', 'admin.layanan-kami', 'admin.dokter-kami', 'admin.artikel-berita', 'admin.artikel.*', 'admin.paket-promo', 'admin.paket-promo.*', 'admin.beranda.*', 'admin.tentang.*', 'admin.layanan.*', 'admin.dokter.*', 'admin.hubungi.*', 'admin.module');
     $isLayananPage = request()->routeIs('admin.layanan.*', 'admin.layanan-kami');
     $activeLayananSub = request()->routeIs('admin.layanan.hero') ? 'hero' : (request()->routeIs('admin.layanan.*') ? 'daftar' : null);
     $isDokterPage = request()->routeIs('admin.dokter.*');
     $activeDokterSub = request()->routeIs('admin.dokter.hero') ? 'hero' : (request()->routeIs('admin.dokter.*') ? 'daftar' : null);
+    $isArtikelPage = request()->routeIs('admin.artikel.*');
+    $activeArtikelSub = match (true) {
+        request()->routeIs('admin.artikel.hero') => 'hero',
+        request()->routeIs('admin.artikel.sorotan') => 'sorotan',
+        request()->routeIs('admin.artikel.daftar') => 'daftar',
+        default => null,
+    };
     $isHubungiPage = request()->routeIs('admin.hubungi.*', 'admin.messages');
     $activeHubungiSub = match (true) {
         request()->routeIs('admin.hubungi.hero') => 'hero',
@@ -160,10 +167,16 @@
                     <a class="side-sub-link{{ $activeDokterSub === 'daftar' ? ' is-active' : '' }}" href="{{ route('admin.dokter.index') }}" @if ($activeDokterSub === 'daftar') aria-current="page" @endif>Manajemen Dokter</a>
                     <a class="side-sub-link{{ $activeDokterSub === 'hero' ? ' is-active' : '' }}" href="{{ route('admin.dokter.hero') }}" @if ($activeDokterSub === 'hero') aria-current="page" @endif>Hero Banner</a>
                 </div>
-                <a class="side-link{{ $activeModule === 'artikel' ? ' is-active' : '' }}" href="{{ route('admin.module', ['module' => 'artikel']) }}" @if ($activeModule === 'artikel') aria-current="page" @endif>
+                <button class="side-link side-link-parent{{ $isArtikelPage ? ' is-active' : '' }}" type="button" id="sideArtikelToggle" aria-expanded="{{ $isArtikelPage ? 'true' : 'false' }}" aria-controls="sideArtikelMenu">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11h6M9 14.5h6M9 18h4"/></svg>
                     <span>Artikel &amp; Berita</span>
-                </a>
+                    <svg class="side-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="side-sub" id="sideArtikelMenu" aria-label="Submenu Artikel &amp; Berita" @if (! $isArtikelPage) hidden @endif>
+                    <a class="side-sub-link{{ $activeArtikelSub === 'hero' ? ' is-active' : '' }}" href="{{ route('admin.artikel.hero') }}" @if ($activeArtikelSub === 'hero') aria-current="page" @endif>Hero Banner</a>
+                    <a class="side-sub-link{{ $activeArtikelSub === 'sorotan' ? ' is-active' : '' }}" href="{{ route('admin.artikel.sorotan') }}" @if ($activeArtikelSub === 'sorotan') aria-current="page" @endif>Sorotan</a>
+                    <a class="side-sub-link{{ $activeArtikelSub === 'daftar' ? ' is-active' : '' }}" href="{{ route('admin.artikel.daftar') }}" @if ($activeArtikelSub === 'daftar') aria-current="page" @endif>Daftar Artikel dan Berita</a>
+                </div>
                 <button class="side-link side-link-parent{{ $isHubungiPage ? ' is-active' : '' }}" type="button" id="sideHubungiToggle" aria-expanded="{{ $isHubungiPage ? 'true' : 'false' }}" aria-controls="sideHubungiMenu">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h12a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11Zm2.1.3 6.4 4.9 6.4-4.9H5.6Z"/></svg>
                     <span>Hubungi Kami</span>
@@ -258,8 +271,14 @@
 <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 <span id="admFlash" data-flash="{{ session('success') }}" hidden></span>
 <span id="admErrorFlash" data-flash="{{ $errors->first() }}" hidden></span>
-<div class="adm-loading" id="admLoading" aria-live="polite" aria-busy="true" hidden>
-    <div class="adm-loading-card"><span class="adm-spinner" aria-hidden="true"></span><strong id="admLoadingLabel">Menyimpan perubahan...</strong><small>Mohon tunggu sebentar</small></div>
+<div class="adm-loading" id="admLoading" role="status" aria-live="polite" aria-busy="true" hidden>
+    <div class="adm-loading-card">
+        <span class="adm-spinner" aria-hidden="true"></span>
+        <span class="adm-loading-copy">
+            <strong>Mohon tunggu</strong>
+            <small id="admLoadingLabel">Memproses permintaan...</small>
+        </span>
+    </div>
 </div>
 <div class="adm-alert-backdrop" id="admAlertBackdrop" hidden data-state="success">
     <section class="adm-alert-dialog" id="admAlert" role="alertdialog" aria-modal="true" aria-labelledby="admAlertTitle" aria-describedby="admAlertMessage">

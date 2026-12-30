@@ -801,9 +801,7 @@
             return;
         }
         if (typeof window.admShowLoading === 'function') {
-            window.admShowLoading(e.submitter?.value === 'publish'
-                ? 'Menyimpan & mempublikasikan dokter ke website utama...'
-                : 'Menyimpan dokter sebagai draft...');
+            window.admShowLoading();
         }
     });
 

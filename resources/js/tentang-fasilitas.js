@@ -449,9 +449,7 @@
             form.addEventListener('submit', (e) => {
                 syncTitle();
                 if (typeof window.admShowLoading === 'function') {
-                    window.admShowLoading(e.submitter?.value === 'publish'
-                        ? 'Menyimpan & mempublikasikan fasilitas ke website utama...'
-                        : 'Menyimpan fasilitas sebagai draft...');
+                    window.admShowLoading();
                 }
             });
         }
@@ -560,9 +558,7 @@
                 return;
             }
             if (typeof window.admShowLoading === 'function') {
-                window.admShowLoading(e.submitter?.value === 'publish'
-                    ? 'Menyimpan & mempublikasikan fasilitas ke website utama...'
-                    : 'Menyimpan fasilitas sebagai draft...');
+                window.admShowLoading();
             }
         });
     }

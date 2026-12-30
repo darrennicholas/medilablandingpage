@@ -649,9 +649,7 @@
             return;
         }
         if (typeof window.admShowLoading === 'function') {
-            window.admShowLoading(e.submitter?.value === 'publish'
-                ? 'Menyimpan & mempublikasikan layanan ke website utama...'
-                : 'Menyimpan layanan sebagai draft...');
+            window.admShowLoading();
         }
     });
 

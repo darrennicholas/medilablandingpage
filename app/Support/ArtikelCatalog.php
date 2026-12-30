@@ -2,15 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\ArtikelItem;
+
 class ArtikelCatalog
 {
     /**
-     * Sumber data artikel & berita publik (halaman /artikel).
-     * Dipakai oleh halaman Artikel & Berita publik dan dropdown CMS Beranda.
-     * Saat ini ada 3 artikel unik: 1 sorotan utama + 2 artikel samping
-     * (8 kartu di bagian "Jelajahi Berita & Artikel Kami" memakai artikel utama).
+     * Data bawaan artikel & berita (dipakai untuk seeding dan fallback bila master kosong).
      */
-    public static function all(): array
+    public static function defaults(): array
     {
         $detailUrl = url('/artikel/beasiswa-perawat-2026');
 
@@ -52,6 +51,47 @@ class ArtikelCatalog
                 'url' => $detailUrl,
             ],
         ];
+    }
+
+    /**
+     * Sumber data artikel & berita publik (halaman /artikel).
+     * Diambil dari master `artikel_items` (menu Daftar Artikel dan Berita) agar sinkron dengan Sorotan.
+     */
+    public static function all(): array
+    {
+        try {
+            $rows = ArtikelItem::query()
+                ->where('status', 'published')
+                ->orderBy('sort')
+                ->orderBy('id')
+                ->get();
+        } catch (\Throwable $e) {
+            $rows = collect();
+        }
+
+        if ($rows->isEmpty()) {
+            return self::defaults();
+        }
+
+        return $rows->map(function (ArtikelItem $item) {
+            $title = trim(preg_replace('/\s+/', ' ', (string) $item->title) ?? (string) $item->title);
+            $image = $item->image ?: 'images/artikel/artikel-1.webp';
+            $featured = $item->featured_image ?: $image;
+
+            return [
+                'id' => $item->id,
+                'slug' => (string) $item->slug,
+                'name' => $title,
+                'category' => $item->category ?: 'Artikel',
+                'title' => $title,
+                'date' => (string) ($item->date ?? ''),
+                'image' => $image,
+                'featured_image' => $featured,
+                'alt' => $item->alt ?: $title,
+                'featured_alt' => $item->featured_alt ?: ($item->alt ?: $title),
+                'url' => url('/artikel/' . $item->slug),
+            ];
+        })->values()->all();
     }
 
     public static function bySlug(): array

@@ -420,9 +420,7 @@
                 return;
             }
             if (typeof window.admShowLoading === 'function') {
-                window.admShowLoading(e.submitter?.value === 'publish'
-                    ? 'Menyimpan & mempublikasikan mitra ke website utama...'
-                    : 'Menyimpan mitra sebagai draft...');
+                window.admShowLoading();
             }
         });
     }

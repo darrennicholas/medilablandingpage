@@ -334,9 +334,7 @@
             form.addEventListener('submit', (e) => {
                 syncTitle();
                 if (typeof window.admShowLoading === 'function') {
-                    window.admShowLoading(e.submitter?.value === 'publish'
-                        ? 'Menyimpan & mempublikasikan sertifikat ke website utama...'
-                        : 'Menyimpan sertifikat sebagai draft...');
+                    window.admShowLoading();
                 }
             });
         }
@@ -437,9 +435,7 @@
                 return;
             }
             if (typeof window.admShowLoading === 'function') {
-                window.admShowLoading(e.submitter?.value === 'publish'
-                    ? 'Menyimpan & mempublikasikan sertifikat ke website utama...'
-                    : 'Menyimpan sertifikat sebagai draft...');
+                window.admShowLoading();
             }
         });
     }

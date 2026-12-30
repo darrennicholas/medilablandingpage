@@ -334,9 +334,7 @@
     form?.addEventListener('submit', (e) => {
         syncTitle();
         if (typeof window.admShowLoading === 'function') {
-            window.admShowLoading(e.submitter?.value === 'publish'
-                ? 'Menyimpan & mempublikasikan hero banner ke website utama...'
-                : 'Menyimpan hero banner sebagai draft...');
+            window.admShowLoading();
         }
     });
 

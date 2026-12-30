@@ -1,18 +1,24 @@
 @php
     $slug = $slug ?? 'beasiswa-perawat-2026';
+    $artikelDetail = $artikelDetail ?? \App\Http\Controllers\Admin\ArtikelDaftarController::publicDetail($slug);
+    $detailDefaults = \App\Http\Controllers\Admin\ArtikelSorotanController::defaults();
     $detailUrl = url('/artikel/' . $slug);
-    $title = 'PT Interskala Sehat Sejahtera dan STIKes Panti Rapih jalin kerja sama Beasiswa Perawat 2026';
-    $related = [
-        ['img' => 'article-1.webp', 'alt' => 'Penandatanganan perjanjian kerja sama Beasiswa Perawat 2026'],
-        ['img' => 'article-2.webp', 'alt' => 'Penandatanganan perjanjian kerja sama Beasiswa Perawat 2026'],
-        ['img' => 'article-3.webp', 'alt' => 'Penandatanganan perjanjian kerja sama Beasiswa Perawat 2026'],
-    ];
-    $paragraphs = [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-    ];
+
+    $title = trim((string) ($artikelDetail['title'] ?? '')) !== '' ? $artikelDetail['title'] : $detailDefaults['detail_title'];
+    $detailCategory = trim((string) ($artikelDetail['category'] ?? '')) !== '' ? $artikelDetail['category'] : $detailDefaults['detail_category'];
+    $detailDate = trim((string) ($artikelDetail['date'] ?? '')) !== '' ? $artikelDetail['date'] : $detailDefaults['detail_date'];
+    $detailBody = trim((string) ($artikelDetail['body'] ?? ''));
+    if ($detailBody === '') {
+        $detailBody = $detailDefaults['detail_body'];
+    }
+    $detailBody = str_replace(["\r\n", "\r"], "\n", $detailBody);
+    $paragraphs = array_values(array_filter(
+        array_map('trim', preg_split('/\n{2,}/', $detailBody) ?: []),
+        fn ($p) => $p !== ''
+    ));
+    $titlePlain = trim(preg_replace('/\s+/', ' ', $title) ?? $title);
+    $detailImageUrl = $artikelDetail['image_url'] ?? asset('images/artikel/artikel-hero.webp');
+    $related = \App\Http\Controllers\Admin\ArtikelDaftarController::relatedItems($artikelDetail['slug'] ?? $slug);
     $waSchedule = 'https://wa.me/6288817789981?text=' . rawurlencode('Halo Medilab, saya ingin menjalin kerja sama.');
 @endphp
 <!DOCTYPE html>
@@ -20,7 +26,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} — Medilab</title>
+    <title>{{ $titlePlain }} — Medilab</title>
     <meta name="description" content="PT Interskala Sehat Sejahtera dan STIKes Panti Rapih resmi menjalin kerja sama melalui program Beasiswa Perawat 2026 bersama Medilab.">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
@@ -37,7 +43,7 @@
 
     {{-- ================= HERO ================= --}}
     <figure class="ad-hero">
-        <img src="{{ asset('images/artikel/artikel-hero.webp') }}" alt="Tim Medilab dan mitra berfoto bersama usai penandatanganan perjanjian kerja sama Beasiswa Perawat 2026" width="1680" height="720" fetchpriority="high">
+        <img src="{{ $detailImageUrl }}" alt="{{ $titlePlain }}" width="1680" height="720" fetchpriority="high">
     </figure>
 
     {{-- ================= KONTEN ARTIKEL + SIDEBAR ================= --}}
@@ -47,9 +53,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                 <span>Kembali ke Daftar Berita &amp; Artikel</span>
             </a>
-            <p class="ad-cat" data-reveal>Berita / Kolaborasi</p>
-            <h1 class="ad-title" data-reveal>PT Interskala Sehat Sejahtera dan<br>STIKes Panti Rapih jalin kerja<br>sama Beasiswa Perawat 2026</h1>
-            <p class="ad-date" data-reveal>24 Juni 2026</p>
+            <p class="ad-cat" data-reveal>{{ $detailCategory }}</p>
+            <h1 class="ad-title" data-reveal>{!! nl2br(e($title)) !!}</h1>
+            <p class="ad-date" data-reveal>{{ $detailDate }}</p>
             <div class="ad-body" data-reveal>
                 @foreach ($paragraphs as $p)
                     <p>{{ $p }}</p>
@@ -62,13 +68,13 @@
             <div class="ad-related">
                 @foreach ($related as $r)
                     <article class="ad-card" data-reveal style="--rv-delay: {{ $loop->index * 100 }}ms">
-                        <a class="ad-card-media" href="{{ $detailUrl }}" aria-label="Baca selengkapnya: {{ $title }}" tabindex="-1">
-                            <img src="{{ asset('images/' . $r['img']) }}" alt="{{ $r['alt'] }}" width="390" height="232" loading="lazy">
+                        <a class="ad-card-media" href="{{ $r['url'] }}" aria-label="Baca selengkapnya: {{ $r['title'] }}" tabindex="-1">
+                            <img src="{{ $r['image_url'] }}" alt="{{ $r['alt'] }}" width="390" height="232" loading="lazy">
                             <span class="ad-card-tag">Berita/Artikel</span>
                         </a>
-                        <p class="ad-card-date">24 Juni 2026</p>
-                        <h3 class="ad-card-title"><a href="{{ $detailUrl }}">{{ $title }}</a></h3>
-                        <a class="ad-more" href="{{ $detailUrl }}">Baca Selengkapnya
+                        <p class="ad-card-date">{{ $r['date'] }}</p>
+                        <h3 class="ad-card-title"><a href="{{ $r['url'] }}">{{ $r['title'] }}</a></h3>
+                        <a class="ad-more" href="{{ $r['url'] }}">Baca Selengkapnya
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>
                     </article>

@@ -94,7 +94,7 @@
     const flashMessage = (flash?.dataset.flash || '').trim();
     const errorMessage = (errorFlash?.dataset.flash || '').trim();
     if (errorMessage) {
-        admAlert({ icon: 'error', title: 'Permintaan gagal', text: errorMessage });
+        admAlert({ icon: 'error', title: 'Periksa kembali', text: errorMessage });
     } else if (flashMessage) {
         admAlert({ icon: 'success', title: 'Berhasil', text: flashMessage });
     }
@@ -113,17 +113,34 @@
                 }
                 submitField.value = submitter.value;
             }
-            if (loading) {
-                if (loadingLabel) {
-                    loadingLabel.textContent = submitter?.value === 'publish'
-                        ? 'Menyimpan & mempublikasikan ke website utama...'
-                        : 'Menyimpan sebagai draft di admin panel...';
-                }
-                loading.hidden = false;
-            }
+            window.admShowLoading();
             form.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = true; });
         }));
     }
+
+    // Loading saat berpindah halaman di panel admin (template sama seperti halaman publik/admin ISS).
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href]');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-no-loading')) return;
+        const hrefAttr = (link.getAttribute('href') || '').trim();
+        if (hrefAttr === '' || hrefAttr.startsWith('#') || hrefAttr.toLowerCase().startsWith('javascript:')) return;
+        const url = new URL(link.href, window.location.href);
+        if (url.origin !== window.location.origin || !url.pathname.startsWith('/admin')) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+        window.admShowLoading('Memuat halaman CMS...');
+    }, true);
+
+    // Semua submit form di panel admin otomatis menampilkan loading (bubble agar menghormati preventDefault validasi).
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || form.dataset.globalNoLoading === '1' || event.defaultPrevented) return;
+        window.admShowLoading('Memproses permintaan...');
+    });
+
+    window.addEventListener('pageshow', () => {
+        if (loading) loading.hidden = true;
+    });
 
     // Modul yang belum tersedia memberi umpan balik singkat (tidak ada link mati).
     document.querySelectorAll('[data-soon]').forEach((el) => {
@@ -134,7 +151,7 @@
     });
 
     // Toggle submenu Beranda & Tentang di sidebar CMS.
-    [['sideBerandaToggle', 'sideBerandaMenu'], ['sideTentangToggle', 'sideTentangMenu'], ['sideLayananToggle', 'sideLayananMenu'], ['sideDokterToggle', 'sideDokterMenu'], ['sideHubungiToggle', 'sideHubungiMenu']].forEach(([toggleId, menuId]) => {
+    [['sideBerandaToggle', 'sideBerandaMenu'], ['sideTentangToggle', 'sideTentangMenu'], ['sideLayananToggle', 'sideLayananMenu'], ['sideDokterToggle', 'sideDokterMenu'], ['sideArtikelToggle', 'sideArtikelMenu'], ['sideHubungiToggle', 'sideHubungiMenu']].forEach(([toggleId, menuId]) => {
         const toggle = document.getElementById(toggleId);
         const menu = document.getElementById(menuId);
         if (!toggle || !menu) return;

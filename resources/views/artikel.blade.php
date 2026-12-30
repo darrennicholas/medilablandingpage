@@ -1,13 +1,11 @@
 @php
-    $artikelKatalog = \App\Support\ArtikelCatalog::all();
-    $mainArtikel = $artikelKatalog[0];
-    $sideArticles = array_slice($artikelKatalog, 1);
-
-    $mainTitle = $mainArtikel['title'];
-    $mainAlt = $mainArtikel['featured_alt'] ?? $mainArtikel['alt'];
-    $gridImg = asset($mainArtikel['image']);
-    $mainImg = asset($mainArtikel['featured_image'] ?? $mainArtikel['image']);
-    $detailUrl = $mainArtikel['url'];
+    $artikelHero = $artikelHero ?? \App\Http\Controllers\Admin\ArtikelHeroController::defaultSection();
+    $artikelSorotan = $artikelSorotan ?? \App\Http\Controllers\Admin\ArtikelSorotanController::publicSection();
+    $artikelList = $artikelList ?? \App\Http\Controllers\Admin\ArtikelDaftarController::publicSection();
+    $sorotanItems = \App\Http\Controllers\Admin\ArtikelSorotanController::publicItems($artikelSorotan);
+    $mainSorotan = $sorotanItems[0] ?? null;
+    $sideSorotan = array_slice($sorotanItems, 1, 2);
+    $daftarItems = \App\Support\ArtikelCatalog::all();
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -31,12 +29,12 @@
 
     {{-- ================= HERO ================= --}}
     <section class="at-hero" aria-labelledby="at-title">
-        <h1 class="at-hero-title" id="at-title"><span class="at-hero-line">Cerita, Info, dan Inspirasi</span><span class="at-hero-line">dari Medilab</span></h1>
-        <p class="at-hero-sub">Temukan berbagai informasi, cerita, dan kabar terbaru dari Medilab.<br>Ikuti perkembangan serta berbagai hal menarik melalui artikel dan berita kami.</p>
+        <h1 class="at-hero-title" id="at-title">{!! $artikelHero->title !!}</h1>
+        <p class="at-hero-sub">{!! nl2br(e($artikelHero->subtitle)) !!}</p>
 
         <form class="at-sub" id="at-sub" novalidate>
             <svg class="at-sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 7 8.5 6.2L20.5 7"/></svg>
-            <input class="at-sub-input" id="at-email" type="email" name="email" placeholder="Ketik email Anda di sini..." aria-label="Alamat email" autocomplete="email" required>
+            <input class="at-sub-input" id="at-email" type="email" name="email" placeholder="{{ $artikelHero->email_placeholder }}" aria-label="Alamat email" autocomplete="email" required>
             <button class="at-sub-btn" type="submit" aria-label="Kirim email">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
@@ -47,32 +45,34 @@
     {{-- ================= ARTIKEL SOROTAN ================= --}}
     <section class="at-featured" aria-labelledby="at-f-title">
         <p class="at-label at-f-label">ARTIKEL SOROTAN</p>
-        <h2 class="at-heading at-f-title" id="at-f-title">Sedang Jadi <span class="g">Sorotan</span></h2>
-        <p class="at-desc at-f-desc">Temukan artikel dan informasi pilihan dari Medilab yang sayang untuk dilewatkan.</p>
+        <h2 class="at-heading at-f-title" id="at-f-title">{!! $artikelSorotan->title !!}</h2>
+        <p class="at-desc at-f-desc">{!! nl2br(e($artikelSorotan->subtitle)) !!}</p>
 
-        <article class="at-feat-main at-reveal" data-category="Artikel">
-            <a class="at-feat-media" href="{{ $detailUrl }}" aria-label="Baca selengkapnya: {{ $mainTitle }}">
-                <img src="{{ $mainImg }}" alt="{{ $mainAlt }}" width="726" height="350" loading="eager">
-                <span class="at-tag">Artikel</span>
-            </a>
-            <p class="at-date at-feat-date">24 Juni 2026</p>
-            <h3 class="at-feat-title"><a href="{{ $detailUrl }}">{{ $mainTitle }}</a></h3>
-            <a class="at-more" href="{{ $detailUrl }}">Baca Selengkapnya
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-        </article>
+        @if ($mainSorotan)
+            <article class="at-feat-main at-reveal" data-category="{{ $mainSorotan['category'] }}">
+                <a class="at-feat-media" href="{{ $mainSorotan['url'] }}" aria-label="Baca selengkapnya: {{ $mainSorotan['title'] }}">
+                    <img src="{{ $mainSorotan['featured_image_url'] }}" alt="{{ $mainSorotan['featured_alt'] }}" width="726" height="350" loading="eager">
+                    <span class="at-tag">{{ $mainSorotan['category'] }}</span>
+                </a>
+                <p class="at-date at-feat-date">{{ $mainSorotan['date'] }}</p>
+                <h3 class="at-feat-title"><a href="{{ $mainSorotan['url'] }}">{{ $mainSorotan['title'] }}</a></h3>
+                <a class="at-more" href="{{ $mainSorotan['url'] }}">Baca Selengkapnya
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            </article>
+        @endif
 
         <div class="at-feat-side">
-            @foreach ($sideArticles as $s)
-                <article class="at-side-item at-reveal" data-category="Artikel">
-                    <a class="at-side-media" href="{{ $detailUrl }}" aria-label="Baca selengkapnya: {{ $s['title'] }}">
-                        <img src="{{ asset($s['image']) }}" alt="{{ $s['alt'] }}" width="242" height="242" loading="lazy">
+            @foreach ($sideSorotan as $s)
+                <article class="at-side-item at-reveal" data-category="{{ $s['category'] }}">
+                    <a class="at-side-media" href="{{ $s['url'] }}" aria-label="Baca selengkapnya: {{ $s['title'] }}">
+                        <img src="{{ $s['image_url'] }}" alt="{{ $s['alt'] }}" width="242" height="242" loading="lazy">
                         <span class="at-tag">{{ $s['category'] }}</span>
                     </a>
                     <div class="at-side-body">
                         <p class="at-date at-side-date">{{ $s['date'] }}</p>
-                        <h3 class="at-side-title"><a href="{{ $detailUrl }}">{{ $s['title'] }}</a></h3>
-                        <a class="at-more" href="{{ $detailUrl }}">Baca Selengkapnya
+                        <h3 class="at-side-title"><a href="{{ $s['url'] }}">{{ $s['title'] }}</a></h3>
+                        <a class="at-more" href="{{ $s['url'] }}">Baca Selengkapnya
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>
                     </div>
@@ -84,8 +84,8 @@
     {{-- ================= BERITA & ARTIKEL ================= --}}
     <section class="at-grid-sec" aria-labelledby="at-g-title">
         <p class="at-label at-g-label">BERITA &amp; ARTIKEL</p>
-        <h2 class="at-heading at-g-title" id="at-g-title">Jelajahi Berita &amp; Artikel Kami</h2>
-        <p class="at-desc at-g-desc">Dari berbagai informasi hingga kabar terbaru, temukan bacaan yang sesuai dengan minat Anda.</p>
+        <h2 class="at-heading at-g-title" id="at-g-title">{!! $artikelList->title !!}</h2>
+        <p class="at-desc at-g-desc">{!! nl2br(e($artikelList->subtitle)) !!}</p>
 
         <div class="at-toolbar">
             <div class="at-tabs" role="tablist" aria-label="Kategori bacaan">
@@ -101,19 +101,19 @@
         </div>
 
         <div class="at-grid" id="at-grid">
-            @for ($i = 0; $i < 8; $i++)
-                <article class="at-card at-reveal" data-category="{{ $i < 2 ? 'Artikel Berita' : 'Artikel' }}">
-                    <a class="at-card-media" href="{{ $detailUrl }}" aria-label="Baca selengkapnya: {{ $mainTitle }}" tabindex="-1">
-                        <img src="{{ $gridImg }}" alt="{{ $mainAlt }}" width="390" height="232" loading="lazy">
-                        <span class="at-tag">Artikel</span>
+            @foreach ($daftarItems as $item)
+                <article class="at-card at-reveal" data-category="{{ $item['category'] }}" data-title="{{ strtolower($item['title']) }}" data-date="{{ strtolower($item['date']) }}">
+                    <a class="at-card-media" href="{{ $item['url'] }}" aria-label="Baca selengkapnya: {{ $item['title'] }}" tabindex="-1">
+                        <img src="{{ asset($item['image']) }}" alt="{{ $item['alt'] }}" width="390" height="232" loading="lazy">
+                        <span class="at-tag">{{ $item['category'] }}</span>
                     </a>
-                    <p class="at-date at-card-date">24 Juni 2026</p>
-                    <h3 class="at-card-title"><a href="{{ $detailUrl }}">{{ $mainTitle }}</a></h3>
-                    <a class="at-more" href="{{ $detailUrl }}">Baca Selengkapnya
+                    <p class="at-date at-card-date">{{ $item['date'] }}</p>
+                    <h3 class="at-card-title"><a href="{{ $item['url'] }}">{{ $item['title'] }}</a></h3>
+                    <a class="at-more" href="{{ $item['url'] }}">Baca Selengkapnya
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                 </article>
-            @endfor
+            @endforeach
         </div>
         <p class="at-empty" id="at-empty" role="status" hidden>Belum ada bacaan yang sesuai. Coba kata kunci lain atau pilih kategori Semua.</p>
     </section>

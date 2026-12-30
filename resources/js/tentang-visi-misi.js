@@ -108,7 +108,7 @@
     if (form) {
         form.addEventListener('submit', () => {
             if (typeof window.admShowLoading === 'function') {
-                window.admShowLoading(form.querySelector('.hb-btn-publish:focus') ? 'Menyimpan & mempublikasikan Visi & Misi...' : 'Menyimpan Visi & Misi...');
+                window.admShowLoading();
             }
         });
     }
