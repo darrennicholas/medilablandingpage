@@ -191,26 +191,18 @@
 
             <div class="side-group" data-side-group>
                 <p class="side-label">SEO</p>
-                <button class="side-link side-link-btn" type="button" data-soon="SEO">
+                <a class="side-link{{ request()->routeIs('admin.seo') ? ' is-active' : '' }}" href="{{ route('admin.seo') }}" @if (request()->routeIs('admin.seo')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M16.8 4.6v2.2M15.7 5.7h2.2"/></svg>
-                    <span>SEO</span>
-                </button>
+                    <span>Pengaturan SEO</span>
+                </a>
             </div>
 
             <div class="side-group" data-side-group>
                 <p class="side-label">PENGATURAN SISTEM</p>
-                <button class="side-link side-link-btn" type="button" data-soon="Manajemen User">
+                <a class="side-link{{ request()->routeIs('admin.users') ? ' is-active' : '' }}" href="{{ route('admin.users') }}" @if (request()->routeIs('admin.users')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17.5 13.5a5.3 5.3 0 0 1 3.7 5"/></svg>
                     <span>Manajemen User</span>
-                </button>
-                <button class="side-link side-link-btn" type="button" data-soon="Hak Akses">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M5.7 5.7c2.1 1.8 3.4 3.9 3.4 6.3s-1.3 4.5-3.4 6.3M18.3 5.7c-2.1 1.8-3.4 3.9-3.4 6.3s1.3 4.5 3.4 6.3"/></svg>
-                    <span>Hak Akses</span>
-                </button>
-                <button class="side-link side-link-btn" type="button" data-soon="Log Aktivitas">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6L3.5 8.2"/><path d="M3.5 4.2v4h4"/><path d="M12 7.6V12l2.8 1.8"/></svg>
-                    <span>Log Aktivitas</span>
-                </button>
+                </a>
             </div>
 
             <p class="side-empty" id="sideMenuEmpty" hidden>Menu tidak ditemukan.</p>

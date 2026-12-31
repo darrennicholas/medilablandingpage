@@ -1,0 +1,415 @@
+/* ============ PENGATURAN SEO CMS ============ */
+.seo-page {
+    width: 100%;
+    max-width: 1640px;
+    margin: 0 auto;
+}
+
+.seo-title {
+    margin: 0;
+    color: #0f2d1d;
+    font-size: 40px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.seo-sub {
+    margin: 12px 0 0;
+    color: #7f9287;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Kartu ringkasan */
+.seo-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 26px;
+}
+
+.seo-stat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 148px;
+    padding: 22px 24px;
+    border: 1px solid #dfeae3;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(11, 74, 45, 0.04);
+}
+
+.seo-stat-label {
+    margin: 0;
+    color: #42604f;
+    font-size: 13.5px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.seo-stat-value {
+    margin: 14px 0 0;
+    color: #0f2d1d;
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.seo-stat-note {
+    margin: 10px 0 0;
+    color: #0b6b38;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.seo-stat-ic {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #eef6f1;
+    color: #0b6b38;
+}
+
+.seo-stat-ic svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Layout utama */
+.seo-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(400px, 0.85fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 20px;
+}
+
+.seo-card {
+    min-width: 0;
+    padding: 22px 24px;
+    border: 1px solid #dfeae3;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(11, 74, 45, 0.04);
+}
+
+.seo-card-head {
+    margin-bottom: 16px;
+}
+
+.seo-card-title {
+    margin: 0;
+    color: #0f2d1d;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+}
+
+.seo-card-sub {
+    margin: 4px 0 0;
+    color: #7f9287;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+/* Tabel halaman */
+.seo-table-wrap {
+    overflow-x: auto;
+    margin: 0 -6px;
+    padding: 0 6px;
+}
+
+.seo-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.seo-table thead th {
+    padding: 11px 14px;
+    background: #f4f8f6;
+    color: #7f9287;
+    font-size: 10.5px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.seo-table thead th:first-child { border-radius: 8px 0 0 8px; }
+.seo-table thead th:last-child { border-radius: 0 8px 8px 0; }
+
+.seo-table tbody td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #edf3ef;
+    color: #526b5d;
+    font-size: 13px;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.seo-table tbody tr:last-child td { border-bottom: 0; }
+
+.seo-table tbody tr.is-selected td {
+    background: #f8fbf9;
+}
+
+.seo-table tbody tr.is-selected td:first-child { border-radius: 10px 0 0 10px; }
+.seo-table tbody tr.is-selected td:last-child { border-radius: 0 10px 10px 0; }
+
+.seo-page-cell a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.seo-page-cell strong {
+    color: #0f2d1d;
+    font-size: 14.5px;
+    line-height: 1.35;
+    font-weight: 700;
+}
+
+.seo-page-cell small {
+    color: #94a59a;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.seo-page-cell a:hover strong { color: #0b6b38; }
+
+.seo-meta-title {
+    max-width: 200px;
+    overflow: hidden;
+    color: #42604f;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.seo-meta-desc {
+    max-width: 250px;
+    color: #526b5d;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.seo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: #e8f6ee;
+    color: #0b6b38;
+    font-size: 11.5px;
+    line-height: 1;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.seo-badge.is-noindex {
+    background: #fdf1e3;
+    color: #a16207;
+}
+
+.seo-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: #eaf5ee;
+    color: #0b6b38;
+    font-size: 12.5px;
+    line-height: 1;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.seo-edit-btn svg { width: 14px; height: 14px; }
+.seo-edit-btn:hover { background: #dceee3; color: #095a2f; }
+.seo-edit-btn:focus-visible,
+.seo-page-cell a:focus-visible,
+.seo-submit:focus-visible {
+    outline: 2px solid #0b6b38;
+    outline-offset: 2px;
+}
+
+/* Form edit halaman */
+.seo-kicker {
+    margin: 0 0 8px;
+    color: #0b6b38;
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.seo-form-page {
+    margin: 0;
+    color: #0f2d1d;
+    font-size: 21px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+}
+
+.seo-form-route {
+    margin: 4px 0 20px;
+    color: #94a59a;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.seo-alert {
+    margin-bottom: 16px;
+}
+
+.seo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.seo-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.seo-field label {
+    color: #1c3124;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.seo-field input,
+.seo-field textarea {
+    width: 100%;
+    padding: 0 14px;
+    border: 1px solid #dfeae3;
+    border-radius: 9px;
+    background: #f8fbf9;
+    color: #233b2c;
+    font: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.seo-field input {
+    height: 46px;
+}
+
+.seo-field textarea {
+    min-height: 112px;
+    padding: 11px 14px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.seo-field input:focus,
+.seo-field textarea:focus {
+    background: #ffffff;
+    border-color: #0b6b38;
+    box-shadow: 0 0 0 3px rgba(11, 107, 56, 0.08);
+}
+
+.seo-field input::placeholder,
+.seo-field textarea::placeholder {
+    color: #9dad9f;
+    opacity: 1;
+}
+
+.seo-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border: 1px solid #d9ebe1;
+    border-radius: 10px;
+    background: #f8fbf9;
+    cursor: pointer;
+}
+
+.seo-check input[type="checkbox"] {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: #0b6b38;
+    cursor: pointer;
+}
+
+.seo-check strong {
+    display: block;
+    color: #1c3124;
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 600;
+}
+
+.seo-check small {
+    display: block;
+    margin-top: 2px;
+    color: #94a59a;
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.seo-submit {
+    width: 100%;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: #0b6b38;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.seo-submit svg { width: 16px; height: 16px; }
+.seo-submit:hover { background: #095a2f; }
+
+@media (max-width: 1180px) {
+    .seo-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+    .seo-stats { grid-template-columns: 1fr; }
+    .seo-stat { min-height: 0; }
+    .seo-title { font-size: 32px; }
+}
+
+@media (max-width: 640px) {
+    .seo-card { padding: 18px 16px; }
+    .seo-form-card { padding: 18px 16px; }
+}

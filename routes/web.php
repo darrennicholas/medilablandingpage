@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\LayananCmsController;
 use App\Http\Controllers\Admin\LayananHeroController;
 use App\Http\Controllers\Admin\LayananKamiController;
 use App\Http\Controllers\Admin\PaketPromoController;
+use App\Http\Controllers\Admin\SeoCmsController;
 use App\Http\Controllers\Admin\TentangCabangController;
 use App\Http\Controllers\Admin\TentangDeskripsiController;
 use App\Http\Controllers\Admin\TentangFasilitasController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Admin\TentangMitraController;
 use App\Http\Controllers\Admin\TentangSertifikatController;
 use App\Http\Controllers\Admin\TentangVisiMisiController;
 use App\Http\Controllers\Admin\TentangKamiController;
+use App\Http\Controllers\Admin\UserCmsController;
 use App\Http\Controllers\ContactController;
 use App\Models\AboutSection;
 use App\Models\ArtikelSection;
@@ -258,6 +260,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/hubungi-kami/informasi-kontak', [HubungiCmsController::class, 'saveContact'])->name('hubungi.kontak.save');
         Route::get('/hubungi-kami/kirim-pertanyaan', [HubungiCmsController::class, 'editQuestion'])->name('hubungi.question');
         Route::post('/hubungi-kami/kirim-pertanyaan', [HubungiCmsController::class, 'saveQuestion'])->name('hubungi.question.save');
+
+        Route::get('/seo', [SeoCmsController::class, 'index'])->name('seo');
+        Route::post('/seo', [SeoCmsController::class, 'save'])->name('seo.save');
+        Route::get('/users', [UserCmsController::class, 'index'])->name('users');
 
         Route::get('/{module}', [CmsPageController::class, 'module'])
             ->whereIn('module', array_keys(CmsPageController::MODULES))

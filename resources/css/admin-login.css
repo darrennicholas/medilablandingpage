@@ -284,6 +284,12 @@ html, body { margin: 0; padding: 0; }
     transition: background-color 9999s ease-out;
 }
 
+/* Sembunyikan ikon reveal bawaan browser (Edge/IE) agar tidak dobel dengan tombol mata custom. */
+.lm-control input::-ms-reveal,
+.lm-control input::-ms-clear {
+    display: none;
+}
+
 .lm-field-pass input {
     padding-right: 62px;
 }

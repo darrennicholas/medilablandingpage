@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
             DokterItemSeeder::class,
             DokterHeroSeeder::class,
             HubungiSeeder::class,
+            SeoMetaSeeder::class,
         ]);
     }
 }

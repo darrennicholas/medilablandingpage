@@ -1,10 +1,13 @@
+@php $seo = \App\Http\Controllers\Admin\SeoCmsController::meta('tentang'); @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tentang Kami — Medilab</title>
-    <meta name="description" content="Medilab menghadirkan layanan medis dasar, spesialistik, pemeriksaan penunjang, dan instalasi farmasi untuk pasien individu serta kebutuhan kesehatan perusahaan.">
+    <title>{{ $seo['title'] }}</title>
+    <meta name="description" content="{{ $seo['description'] }}">
+    <meta name="robots" content="{{ $seo['is_index'] ? 'index, follow' : 'noindex, nofollow' }}">
+    <link rel="canonical" href="{{ $seo['canonical'] !== '' ? $seo['canonical'] : url()->current() }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/favicon.png') }}">
