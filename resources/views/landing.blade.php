@@ -340,49 +340,97 @@
             @endif
         </section>
 
-        {{-- ================= BERITA & ARTIKEL ================= --}}
+        {{-- ================= BERITA & ARTIKEL (layout seperti halaman /artikel) ================= --}}
         @php
             $artikelModel = $artikelKami ?? \App\Http\Controllers\Admin\ArtikelBeritaController::defaultSection();
             $artikelTitleHtml = \App\Http\Controllers\Admin\ArtikelBeritaController::cleanHtml($artikelModel->title ?? '');
             $artikelSubtitle = trim((string) ($artikelModel->subtitle ?? ''));
-            $artikelCards = \App\Http\Controllers\Admin\ArtikelBeritaController::resolvedItems(is_array($artikelModel->items) ? $artikelModel->items : []);
+            $artikelSorotan = \App\Http\Controllers\Admin\ArtikelSorotanController::publicSection();
+            $sorotanItems = \App\Http\Controllers\Admin\ArtikelSorotanController::publicItems($artikelSorotan);
+            $mainSorotan = $sorotanItems[0] ?? null;
+            $sideSorotan = array_slice($sorotanItems, 1, 2);
+            $artikelAll = \App\Support\ArtikelCatalog::all();
         @endphp
         <section id="artikel" aria-labelledby="artikel-title">
-            <p class="label artikel-label">Berita &amp; Artikel</p>
-            <h2 class="heading artikel-title" id="artikel-title">{!! $artikelTitleHtml !!}</h2>
-            @if ($artikelSubtitle !== '')
-                <p class="artikel-desc">{!! nl2br(e($artikelSubtitle)) !!}</p>
-            @endif
+            <div class="la-inner">
+                <div class="la-featured">
+                    <p class="la-label">ARTIKEL SOROTAN</p>
+                    <h2 class="la-heading">{!! $artikelSorotan->title !!}</h2>
+                    <p class="la-desc">{!! nl2br(e($artikelSorotan->subtitle)) !!}</p>
 
-            @if (count($artikelCards))
-                @if (count($artikelCards) > 3)
-                    <div class="arrows artikel-arrows">
-                        <button class="circ gray" type="button" data-art-prev aria-label="Artikel dan berita sebelumnya">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                        </button>
-                        <button class="circ green" type="button" data-art-next aria-label="Artikel dan berita berikutnya">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                        </button>
-                    </div>
-                @endif
-
-                <div class="art-slides" data-art-slides>
-                    @foreach (array_chunk($artikelCards, 3) as $slideIndex => $group)
-                        <div class="art-slide{{ $slideIndex === 0 ? ' is-active' : '' }}" data-art-slide>
-                            @foreach ($group as $artIndex => $card)
-                                @php $n = $artIndex + 1; @endphp
-                                <a class="art art-{{ $n }}" href="{{ $card['url'] }}" aria-label="{{ $card['category'] }}: {{ $card['title'] }}">
-                                    <img src="{{ $card['image'] }}" alt="{{ $card['alt'] }}" width="395" height="241" loading="lazy">
-                                    <span class="art-tag">{{ $card['category'] }}</span>
+                    @if ($mainSorotan)
+                        <div class="la-feat-grid">
+                            <article class="la-feat-main">
+                                <a class="la-feat-media" href="{{ $mainSorotan['url'] }}" aria-label="Baca selengkapnya: {{ $mainSorotan['title'] }}">
+                                    <img src="{{ $mainSorotan['featured_image_url'] }}" alt="{{ $mainSorotan['featured_alt'] }}" width="726" height="350" loading="lazy">
+                                    <span class="la-tag">{{ $mainSorotan['category'] }}</span>
                                 </a>
-                                <p class="art-date art-date-{{ $n }}">{{ $card['date'] }}</p>
-                                <h3 class="art-title art-title-{{ $n }}">{{ $card['title'] }}</h3>
-                                <a class="art-link art-link-{{ $n }}" href="{{ $card['url'] }}">Baca Selengkapnya <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-                            @endforeach
+                                <p class="la-date la-feat-date">{{ $mainSorotan['date'] }}</p>
+                                <h3 class="la-feat-title"><a href="{{ $mainSorotan['url'] }}">{{ $mainSorotan['title'] }}</a></h3>
+                                <a class="la-more" href="{{ $mainSorotan['url'] }}">Baca Selengkapnya
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </a>
+                            </article>
+
+                            <div class="la-feat-side">
+                                @foreach ($sideSorotan as $s)
+                                    <article class="la-side-item">
+                                        <a class="la-side-media" href="{{ $s['url'] }}" aria-label="Baca selengkapnya: {{ $s['title'] }}">
+                                            <img src="{{ $s['image_url'] }}" alt="{{ $s['alt'] }}" width="242" height="242" loading="lazy">
+                                            <span class="la-tag">{{ $s['category'] }}</span>
+                                        </a>
+                                        <div class="la-side-body">
+                                            <p class="la-date la-side-date">{{ $s['date'] }}</p>
+                                            <h3 class="la-side-title"><a href="{{ $s['url'] }}">{{ $s['title'] }}</a></h3>
+                                            <a class="la-more" href="{{ $s['url'] }}">Baca Selengkapnya
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                            </a>
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
                         </div>
-                    @endforeach
+                    @endif
                 </div>
-            @endif
+
+                <div class="la-grid-sec">
+                    <p class="la-label">BERITA &amp; ARTIKEL</p>
+                    <h2 class="la-heading" id="artikel-title">{!! $artikelTitleHtml !!}</h2>
+                    @if ($artikelSubtitle !== '')
+                        <p class="la-desc">{!! nl2br(e($artikelSubtitle)) !!}</p>
+                    @endif
+
+                    <div class="la-toolbar">
+                        <div class="la-tabs" role="tablist" aria-label="Kategori bacaan">
+                            <button class="la-tab is-active" type="button" role="tab" aria-selected="true" data-la-filter="Semua">Semua</button>
+                            <button class="la-tab" type="button" role="tab" aria-selected="false" data-la-filter="Artikel">Artikel</button>
+                            <button class="la-tab" type="button" role="tab" aria-selected="false" data-la-filter="Berita">Berita</button>
+                        </div>
+                        <form class="la-search" id="la-search" role="search">
+                            <svg class="la-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input class="la-search-input" id="la-q" type="search" placeholder="Cari bacaan yang Anda minati di sini..." aria-label="Cari bacaan" autocomplete="off">
+                            <button class="la-search-btn" type="submit">Cari</button>
+                        </form>
+                    </div>
+
+                    <div class="la-grid" id="la-grid">
+                        @foreach ($artikelAll as $item)
+                            <article class="la-card" data-category="{{ $item['category'] }}" data-title="{{ strtolower($item['title']) }}" data-date="{{ strtolower($item['date']) }}">
+                                <a class="la-card-media" href="{{ $item['url'] }}" aria-label="Baca selengkapnya: {{ $item['title'] }}" tabindex="-1">
+                                    <img src="{{ asset($item['image']) }}" alt="{{ $item['alt'] }}" width="390" height="232" loading="lazy">
+                                    <span class="la-tag">{{ $item['category'] }}</span>
+                                </a>
+                                <p class="la-date la-card-date">{{ $item['date'] }}</p>
+                                <h3 class="la-card-title"><a href="{{ $item['url'] }}">{{ $item['title'] }}</a></h3>
+                                <a class="la-more" href="{{ $item['url'] }}">Baca Selengkapnya
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </a>
+                            </article>
+                        @endforeach
+                    </div>
+                    <p class="la-empty" id="la-empty" role="status" hidden>Belum ada bacaan yang sesuai. Coba kata kunci lain atau pilih kategori Semua.</p>
+                </div>
+            </div>
         </section>
 
         {{-- ================= CTA BANNER ================= --}}

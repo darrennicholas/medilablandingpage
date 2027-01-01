@@ -1,17 +1,18 @@
-const page = document.querySelector('.atpage');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Kanvas 1920 px di-zoom agar pas dengan lebar layar (pola yang sama dengan halaman lain). */
-function fitPage() {
-    if (!page) return;
-    page.style.zoom = Math.min(1, document.documentElement.clientWidth / 1920);
-}
-
-fitPage();
-window.addEventListener('resize', fitPage);
 
 /* ---------- Header glass sticky ---------- */
 const header = document.querySelector('.thdr');
+const footer = document.querySelector('.t-footer');
+
+/* Navbar & footer global (kanvas 1920) diskalakan di semua lebar agar tidak terpotong di mobile. */
+function fitGlobalCanvas() {
+    const zoom = Math.min(1, document.documentElement.clientWidth / 1920);
+    if (header) header.style.zoom = zoom;
+    if (footer) footer.style.zoom = zoom;
+}
+
+fitGlobalCanvas();
+window.addEventListener('resize', fitGlobalCanvas);
 
 function syncHeader() {
     if (!header) return;
@@ -21,14 +22,51 @@ function syncHeader() {
 syncHeader();
 window.addEventListener('scroll', syncHeader, { passive: true });
 
-/* ---------- Reveal saat elemen masuk viewport ---------- */
-const revealEls = [...document.querySelectorAll('.at-reveal')];
+/* ---------- Reveal saat elemen masuk viewport (semua teks & gambar) ---------- */
+(() => {
+    const page = document.querySelector('.atpage');
+    if (!page) return;
 
-if (!revealEls.length) {
-    // tidak ada elemen reveal
-} else if (reduceMotion || !('IntersectionObserver' in window)) {
-    revealEls.forEach((el) => el.classList.add('is-in'));
-} else {
+    const els = [];
+    const add = (selector, cls, base = 0, step = 0) => {
+        page.querySelectorAll(selector).forEach((el, i) => {
+            el.classList.add(cls);
+            const delay = base + step * i;
+            if (delay) el.style.setProperty('--at-delay', `${delay}ms`);
+            els.push(el);
+        });
+    };
+
+    // Sorotan
+    add('.at-feat-main .at-feat-media', 'at-rv-media', 150);
+    add('.at-feat-main .at-feat-date', 'at-rv', 230);
+    add('.at-feat-main .at-feat-title', 'at-rv', 280);
+    add('.at-feat-main > .at-more', 'at-rv', 330);
+    add('.at-feat-side .at-side-media', 'at-rv-media', 210, 90);
+    add('.at-feat-side .at-side-body', 'at-rv', 270, 110);
+
+    // Berita & Artikel
+    add('.at-g-label', 'at-rv', 0);
+    add('.at-g-title', 'at-rv', 70);
+    add('.at-g-desc', 'at-rv', 130);
+    add('.at-toolbar .at-tab', 'at-rv', 160, 55);
+    add('.at-search', 'at-rv', 220);
+    add('.at-card-media', 'at-rv-media', 40, 85);
+    add('.at-card .at-date', 'at-rv', 100, 85);
+    add('.at-card-title', 'at-rv', 140, 85);
+    add('.at-card > .at-more', 'at-rv', 180, 85);
+
+    // CTA kolaborasi
+    add('.at-cta-title', 'at-rv', 0);
+    add('.at-cta-desc', 'at-rv', 90);
+    add('.at-cta-btn', 'at-rv', 170);
+
+    if (!els.length) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-in'));
+        return;
+    }
+
     const revealObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
@@ -36,8 +74,8 @@ if (!revealEls.length) {
             revealObserver.unobserve(entry.target);
         });
     }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    revealEls.forEach((el) => revealObserver.observe(el));
-}
+    els.forEach((el) => revealObserver.observe(el));
+})();
 
 /* ---------- Form berlangganan email ---------- */
 const subForm = document.getElementById('at-sub');
@@ -83,7 +121,7 @@ const searchInput = document.getElementById('at-q');
 const tabs = [...document.querySelectorAll('.at-tab')];
 let activeFilter = 'Artikel';
 
-function applyFilter() {
+function applyFilter(forceReveal = false) {
     if (!grid) return;
     const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
     let shown = 0;
@@ -100,6 +138,9 @@ function applyFilter() {
         card.hidden = !show;
         if (show) {
             shown += 1;
+            if (forceReveal) {
+                card.querySelectorAll('.at-rv, .at-rv-media').forEach((el) => el.classList.add('is-in'));
+            }
             card.classList.add('is-in');
             card.classList.remove('at-pop');
             void card.offsetWidth;
@@ -108,9 +149,6 @@ function applyFilter() {
     });
 
     if (emptyState) emptyState.hidden = shown !== 0;
-
-    // Tab Berita (2 kartu = 1 baris) memakai tata letak ringkas: CTA & footer naik 792px.
-    if (page) page.classList.toggle('is-compact', shown <= 3);
 }
 
 tabs.forEach((tab) => {
@@ -122,19 +160,22 @@ tabs.forEach((tab) => {
             t.setAttribute('aria-selected', String(active));
         });
         activeFilter = tab.dataset.filter || 'Semua';
-        applyFilter();
+        applyFilter(true);
     });
 });
 
 if (searchForm) {
     searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        applyFilter();
+        applyFilter(true);
     });
 }
 
 if (searchInput) {
     searchInput.addEventListener('input', () => {
-        if (!searchInput.value.trim()) applyFilter();
+        if (!searchInput.value.trim()) applyFilter(true);
     });
 }
+
+// Terapkan tab aktif sejak awal agar kartu yang tampil sesuai tab default.
+applyFilter();

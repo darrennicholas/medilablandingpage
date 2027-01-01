@@ -2,8 +2,8 @@ const page = document.querySelector('.page');
 
 function fitPage() {
     if (!page) return;
-    const isDesktop = document.documentElement.clientWidth > 760;
-    page.style.zoom = isDesktop ? Math.min(1, document.documentElement.clientWidth / 1920) : 1;
+    // Beranda adalah kanvas 1920px; skalakan di semua lebar agar tidak overflow di mobile.
+    page.style.zoom = Math.min(1, document.documentElement.clientWidth / 1920);
 }
 
 fitPage();
@@ -102,15 +102,26 @@ if (glassNav) {
     add('.promo-arrows', 'rv', 190);
     add('.promo', 'rv-media', 170, 110);
 
-    // Berita & Artikel
-    add('.artikel-label', 'rv', 0);
-    add('.artikel-title', 'rv', 70);
-    add('.artikel-desc', 'rv', 140);
-    add('.artikel-arrows', 'rv', 170);
-    add('.art', 'rv-media', 170, 110);
-    add('.art-date', 'rv', 170, 110);
-    add('.art-title', 'rv', 230, 110);
-    add('.art-link', 'rv', 290, 110);
+    // Berita & Artikel — bertahap per teks & gambar
+    add('.la-featured .la-label', 'rv', 0);
+    add('.la-featured .la-heading', 'rv', 70);
+    add('.la-featured .la-desc', 'rv', 130);
+    add('.la-feat-main .la-feat-media', 'rv-media', 150);
+    add('.la-feat-main .la-date', 'rv', 230);
+    add('.la-feat-main .la-feat-title', 'rv', 280);
+    add('.la-feat-main > .la-more', 'rv', 330);
+    add('.la-feat-side .la-side-media', 'rv-media', 210, 90);
+    add('.la-feat-side .la-side-body', 'rv', 270, 110);
+
+    add('.la-grid-sec .la-label', 'rv', 0);
+    add('.la-grid-sec .la-heading', 'rv', 70);
+    add('.la-grid-sec .la-desc', 'rv', 130);
+    add('.la-grid-sec .la-tab', 'rv', 160, 55);
+    add('.la-grid-sec .la-search', 'rv', 220);
+    add('.la-card-media', 'rv-media', 40, 85);
+    add('.la-card .la-date', 'rv', 100, 85);
+    add('.la-card .la-card-title', 'rv', 140, 85);
+    add('.la-card > .la-more', 'rv', 180, 85);
 
     // CTA banner
     add('.cta', 'rv-media', 0);
@@ -182,19 +193,85 @@ if (glassNav) {
     document.querySelector('[data-promo-next]')?.addEventListener('click', () => showPromoSlide(current + 1));
 })();
 
-/* ---------- Carousel Artikel & Berita (data dari CMS/publik) ---------- */
+/* ---------- Artikel & Berita di Beranda: filter tab + pencarian ---------- */
 (() => {
-    const slides = [...document.querySelectorAll('[data-art-slide]')];
-    if (slides.length === 0) return;
+    const grid = document.getElementById('la-grid');
+    if (!grid) return;
 
-    let current = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+    const cards = [...grid.querySelectorAll('.la-card')];
+    const emptyState = document.getElementById('la-empty');
+    const searchForm = document.getElementById('la-search');
+    const searchInput = document.getElementById('la-q');
+    const tabs = [...document.querySelectorAll('.la-tab[data-la-filter]')];
+    let activeFilter = 'Semua';
 
-    const showArtSlide = (index) => {
-        if (slides.length < 2) return;
-        current = (index + slides.length) % slides.length;
-        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    const applyFilter = () => {
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let shown = 0;
+
+        cards.forEach((card) => {
+            const cat = (card.dataset.category || '').toLowerCase();
+            const cats = cat.split(/\s+/);
+            const title = (card.dataset.title || '').toLowerCase();
+            const date = (card.dataset.date || '').toLowerCase();
+            const matchCat = activeFilter === 'Semua' || cats.includes(activeFilter.toLowerCase());
+            const matchQuery = !q || title.includes(q) || date.includes(q) || cat.includes(q);
+            const show = matchCat && matchQuery;
+
+            card.hidden = !show;
+            if (show) {
+                shown += 1;
+                card.querySelectorAll('.rv, .rv-media').forEach((el) => el.classList.add('is-in'));
+                card.classList.remove('la-pop');
+                void card.offsetWidth;
+                card.classList.add('la-pop');
+            }
+        });
+
+        if (emptyState) emptyState.hidden = shown !== 0;
     };
 
-    document.querySelector('[data-art-prev]')?.addEventListener('click', () => showArtSlide(current - 1));
-    document.querySelector('[data-art-next]')?.addEventListener('click', () => showArtSlide(current + 1));
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            if (tab.classList.contains('is-active')) return;
+            tabs.forEach((t) => {
+                const active = t === tab;
+                t.classList.toggle('is-active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
+            activeFilter = tab.dataset.laFilter || 'Semua';
+            applyFilter();
+        });
+    });
+
+    searchForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        applyFilter();
+    });
+
+    searchInput?.addEventListener('input', () => {
+        if (!searchInput.value.trim()) applyFilter();
+    });
+})();
+
+/* ---------- Geser CTA & footer Beranda mengikuti tinggi section Artikel ---------- */
+(() => {
+    const page = document.querySelector('.page');
+    const artikel = document.getElementById('artikel');
+    if (!page || !artikel) return;
+
+    const cta = document.querySelector('.cta');
+    const footer = document.querySelector('footer');
+
+    const syncLayout = () => {
+        const ctaTop = artikel.offsetTop + artikel.offsetHeight + 110;
+        const footerTop = ctaTop + (cta ? cta.offsetHeight : 719) + 115;
+        page.style.setProperty('--cta-top', `${ctaTop}px`);
+        page.style.setProperty('--footer-top', `${footerTop}px`);
+        page.style.setProperty('--page-height', `${footerTop + (footer ? footer.offsetHeight : 674)}px`);
+    };
+
+    syncLayout();
+    if ('ResizeObserver' in window) new ResizeObserver(syncLayout).observe(artikel);
+    window.addEventListener('resize', syncLayout);
 })();

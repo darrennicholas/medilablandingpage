@@ -51,6 +51,7 @@
         <h2 class="at-heading at-f-title" id="at-f-title">{!! $artikelSorotan->title !!}</h2>
         <p class="at-desc at-f-desc">{!! nl2br(e($artikelSorotan->subtitle)) !!}</p>
 
+        <div class="at-feat-grid">
         @if ($mainSorotan)
             <article class="at-feat-main at-reveal" data-category="{{ $mainSorotan['category'] }}">
                 <a class="at-feat-media" href="{{ $mainSorotan['url'] }}" aria-label="Baca selengkapnya: {{ $mainSorotan['title'] }}">
@@ -81,6 +82,7 @@
                     </div>
                 </article>
             @endforeach
+        </div>
         </div>
     </section>
 
